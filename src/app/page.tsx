@@ -1,23 +1,389 @@
-import {Braces,Code2,Gauge,MousePointer2,Layers,Check,GitBranch,Terminal,GraduationCap,ExternalLink} from 'lucide-react';
-import Navigation from '@/components/navigation';
-import {SectionHeading,Resume,Socials,External} from '@/components/ui';
-import ProjectCard,{ProjectVisual} from '@/components/project-card';
-import {portfolio,projects,faqs} from '@/data/portfolio';
-const focus=[{icon:Gauge,title:'Performance',subtitle:'Fast feels better.',text:'Building fast, responsive experiences with thoughtful loading, lean interfaces, and attention to the details that affect everyday use.'},{icon:MousePointer2,title:'Usability',subtitle:'Clarity in every click.',text:'Creating interfaces that feel intuitive, with clear navigation, accessible controls, and layouts that work across screen sizes.'},{icon:Layers,title:'Maintainability',subtitle:'Built to build on.',text:'Writing clean, reusable, scalable code through focused components, consistent patterns, and clear responsibilities.'}];
-export default function Home(){const schema={'@context':'https://schema.org','@type':'Person',name:portfolio.name,jobTitle:portfolio.role,description:'B.Tech Computer Science student focused on frontend development.',sameAs:[portfolio.github,portfolio.leetcode,...(portfolio.linkedin?[portfolio.linkedin]:[])],...(portfolio.siteUrl?{url:portfolio.siteUrl}:{})};return <>
-<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/><a href="#main" className="skip-link">Skip to content</a><Navigation resume={portfolio.resume}/><main id="main">
-<section id="home" className="hero"><div className="hero-grid" aria-hidden="true"/><div className="container hero-inner"><div className="hero-copy"><p className="eyebrow"><span className="line"/> FRONTEND DEVELOPER</p><p className="hero-intro">Hi, I’m Akanksha Sharma.</p>{portfolio.available&&<p className="availability">Open to frontend opportunities</p>}<h1>Building digital<br/>experiences that<br/><span>feel as good</span><br/>as they look<span className="period">.</span></h1><p className="hero-description">I build responsive, intuitive, and visually engaging web applications with React, Next.js, and a thoughtful eye for detail.</p><div className="button-row"><a className="button primary" href="#projects">Explore My Projects</a><Resume/></div><div className="hero-social"><Socials/><span className="divider"/><span>Code. Create. Keep learning.</span></div></div><div className="hero-art" aria-label="Decorative code illustration"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="code-window"><div className="window-bar"><div className="window-dots"><i/><i/><i/></div><span>developer.tsx</span><Code2 size={15}/></div><div className="code-body"><div><span className="code-purple">const</span> developer = {'{'}</div><div className="indent">name: <span className="code-green">'Akanksha Sharma'</span>,</div><div className="indent">focus: <span className="code-green">'Frontend Development'</span>,</div><div className="indent">tools: [<span className="code-green">'React'</span>, <span className="code-green">'Next.js'</span>],</div><div className="indent">mindset: <span className="code-green">'Always learning'</span></div><div>{'};'}</div><br/><div className="code-comment">// Thoughtful interfaces. Clean code.</div><div><span className="code-purple">export default</span> developer;</div></div><div className="window-bottom"><span><GitBranch size={13}/> main</span><span>TypeScript JSX</span></div></div><div className="floating-tag"><Braces size={21}/><div>Designed with intention.<small>Built with care.</small></div></div><span className="art-caption">THE INTERSECTION OF DESIGN & CODE</span></div></div><div className="container hero-bottom"><span>Frontend craft. Thoughtful experiences.</span><a href="#about">Scroll to discover</a></div></section>
-<section id="about" className="section container"><div className="about-layout"><div><SectionHeading eyebrow="A LITTLE ABOUT ME" title="About Me"/><p className="body-large">I’m Akanksha, a Computer Science student drawn to the space where thoughtful design meets clean engineering.</p><p>I enjoy turning ideas into interfaces that are easy to use and comfortable to explore. Frontend development gives me a way to combine visual thinking with technical problem-solving.</p><p>My approach is simple: understand the problem, write code that is easy to follow, and keep improving. Each project is an opportunity to learn something new.</p></div><aside className="info-card"><div className="info-top"><div className="avatar-monogram">AS.</div><div><h3>Akanksha Sharma</h3><p>Frontend Developer</p></div><Code2 className="text-cyan" size={25}/></div>{[['Current focus','Frontend Development'],['Education',portfolio.education],['Preferred stack','React · TypeScript · Next.js'],['Working towards','Frontend / Software Developer']].map(([key,value])=><div className="info-row" key={key}><span>{key}</span><strong>{value}</strong></div>)}<div className="info-foot"><Terminal size={16}/> Always a work in progress. In the best way.</div></aside></div></section>
-<section className="section section-tinted"><div className="container"><SectionHeading eyebrow="THOUGHTFUL BY DEFAULT" title="What I Focus On"/><div className="three-grid">{focus.map(({icon:Icon,title,subtitle,text})=><article className="focus-card" key={title}><Icon className="feature-icon" size={25}/><p className="card-label">{title}</p><h3>{subtitle}</h3><p>{text}</p></article>)}</div></div></section>
-<section id="skills" className="section container"><div className="section-split"><SectionHeading eyebrow="MY TOOLKIT" title="Technologies I Work With"/><p>A considered set of tools for building on the web, from the first layout to the final interaction.</p></div><div className="skills-grid">{Object.entries(portfolio.skills).map(([category,skills])=><article className="skill-category" key={category}><h3>{category==='Frontend'?<Code2/>:category==='Programming'?<Braces/>:<Terminal/>}{category}</h3><div className="skill-badges">{skills.map(skill=><span key={skill}><span className="skill-mark" aria-hidden="true">{skill.slice(0,2)}</span>{skill}</span>)}</div></article>)}</div></section>
-<section id="projects" className="section section-tinted"><div className="container"><div className="section-split"><SectionHeading eyebrow="IDEAS, BUILT INTO INTERFACES" title="Selected Work">A collection of projects exploring modern frontend technologies, user experience, and problem-solving.</SectionHeading><External className="text-link" href={portfolio.github}><GithubIcon/>View GitHub<ExternalLink size={15}/></External></div><div className="project-grid">{projects.map(project=><ProjectCard key={project.title} project={project}/>)}</div><p className="project-note">Project summaries supplied by the author. Detailed implementation, repositories, and screenshots await verification.</p></div></section>
-<section className="section container"><div className="case-study"><div className="case-top"><p className="eyebrow">A CLOSER LOOK</p><span className="outline-label">Project spotlight</span></div><h2>Featured Project:<br/><span className="text-cyan">AI Agent Platform</span></h2><p className="case-lead">Making complex interactions feel approachable.</p><div className="case-layout"><ProjectVisual project={projects[0]}/><div><p>The project brief explores a central interface for discovering, managing, and interacting with AI agents. Its intended focus is a clear dashboard and a comfortable conversational experience.</p><div className="case-details">{[['The problem','Agent tools can involve many actions and states. The design question: how can navigation make the next step feel clear?'],['Design approach','A dashboard-led concept that gives navigation, agent details, and conversation their own visual hierarchy.'],['Technical direction','React, TypeScript, and Tailwind CSS are the supplied stack. Specific implementation details will be added after code review.'],['Engineering & learning','Review goals include component boundaries, responsive navigation, keyboard access, and clear loading and empty states. Lessons will be documented alongside verified code.']].map(([title,text])=><div key={title}><h3>{title}</h3><p>{text}</p></div>)}</div></div></div></div></section>
-<section id="journey" className="section section-tinted"><div className="container journey-layout"><div><SectionHeading eyebrow="LEARNING, ONE STEP AT A TIME" title="My Journey"/><p>A foundation in computer science.<br/>A growing focus on the frontend.</p><GraduationCap size={68} className="journey-icon"/></div><div className="timeline">{portfolio.journey.map(item=><article className="timeline-item" key={item.title}><span className="timeline-dot"/><p className="eyebrow">{item.date}</p><h3>{item.title}</h3><p>{item.text}</p></article>)}</div></div></section>
-<section className="section container"><div className="problem-layout"><div className="algorithm-art" aria-hidden="true"><Braces size={60}/><span>think. solve. repeat.</span><div className="algorithm-chips"><span>C++</span><span>Logic</span><span>Algorithms</span></div></div><div><SectionHeading eyebrow="A DIFFERENT KIND OF CREATIVE THINKING" title="Beyond the Interface"/><p>Good interfaces start with clear thinking. Alongside frontend development, I practice Data Structures and Algorithms in C++ to strengthen how I break down problems and reason about solutions.</p><p>I value the process: explore an approach, understand its tradeoffs, and improve it one step at a time.</p><External href={portfolio.leetcode} className="button secondary"><Code2 size={18}/>Visit My LeetCode Profile<ExternalLink size={15}/></External></div></div><div className="credibility"><span>Explore the work behind the words</span><External href={portfolio.github}><GitBranch size={18}/> Code on GitHub<ExternalLink size={14}/></External><External href={portfolio.leetcode}><Code2 size={18}/> Problem-solving practice<ExternalLink size={14}/></External><a href="#journey"><GraduationCap size={18}/> Computer Science foundation</a></div></section>
-<section className="section section-tinted"><div className="container"><SectionHeading eyebrow="FROM THE FIRST QUESTION TO THE FINAL DETAIL" title="How I Build"/><div className="process-grid">{[['Understand','Define the problem, user needs, and project requirements.'],['Design','Plan responsive layouts and intuitive user experiences.'],['Develop','Build reusable components using modern frontend technologies.'],['Refine','Test responsiveness, accessibility, performance, and usability.']].map(([title,text],i)=><article key={title}><span className="step">0{i+1}</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
-<section className="section container"><div className="section-split"><SectionHeading eyebrow="READY TO CONTRIBUTE. READY TO GROW." title="What I Bring to a Team"/><p>A solid starting point, a careful approach, and room to keep getting better.</p></div><div className="benefits-grid">{[['Strong frontend fundamentals','A grounding in HTML, CSS, JavaScript, and the way the web works.'],['Component-based development','A focus on reusable pieces and understandable responsibilities.'],['Responsive design mindset','Attention to how a layout works from the smallest screen upward.'],['Problem-solving approach','A habit of breaking complex tasks into manageable steps.'],['Attention to UI details','Care for spacing, typography, interaction, and consistency.'],['Willingness to learn','An open mind for feedback, new tools, and better approaches.']].map(([title,text])=><article key={title}><Check size={18}/><div><h3>{title}</h3><p>{text}</p></div></article>)}</div></section>
-<section className="section section-tinted"><div className="container faq-layout"><SectionHeading eyebrow="A FEW MORE DETAILS" title="Frequently Asked Questions"/><div className="faq-list">{faqs.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></div></section>
-<section className="section container"><div className="final-cta"><p className="eyebrow">GOOD WORK STARTS WITH A CONVERSATION</p><h2>Let’s build something<br/><span>great together.</span></h2><p>I’m interested in opportunities where I can contribute,<br className="desktop-break"/> learn, and build meaningful digital experiences.</p><div className="button-row"><a href="#contact" className="button primary">Get In Touch</a><Resume label="View My Resume"/></div><Braces className="cta-decoration" size={180} aria-hidden="true"/></div></section>
-<section id="contact" className="section container contact-section"><div><SectionHeading eyebrow="KEEP THE CONVERSATION GOING" title="Let’s Connect"/><p>Explore my code, follow my learning, or start a conversation through my GitHub profile.</p>{portfolio.email&&<a className="contact-email" href={`mailto:${portfolio.email}`}>{portfolio.email}</a>}</div><Socials full/></section>
-</main><footer><div className="container footer-top"><a href="#home" className="monogram" aria-label="Back to top">AS<span>.</span></a><div><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div><Socials/></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Akanksha Sharma</span><span>Built with Next.js · Designed with intention.</span></div></footer></>}
-function GithubIcon(){return <GitBranch size={17}/>}
+import { FaGithub as Github } from "react-icons/fa";
+import Image from "next/image";
+import {
+  Code2,
+  GraduationCap,
+  MapPin,
+  Mail,
+  GitBranch,
+  Sparkles,
+  Braces,
+  Globe,
+} from "lucide-react";
+import Navigation from "@/components/navigation";
+import ProjectCard from "@/components/project-card";
+import { CopyEmail, Experience } from "@/components/experience";
+import { External, Resume, SectionHeading, Socials } from "@/components/ui";
+import { portfolio, projects, skillGroups } from "@/data/portfolio";
+
+function Hero() {
+  return (
+    <section id="home" className="hero">
+      <div className="hero-atmosphere" aria-hidden="true">
+        <div className="ambient-orb orb-one" />
+        <div className="ambient-orb orb-two" />
+        <div className="hero-grid" />
+      </div>
+      <div className="container hero-layout">
+        <div className="hero-copy">
+          <p className="eyebrow hero-enter">
+            <span />
+            FRONTEND MIND. FULL-STACK CURIOSITY.
+          </p>
+          <h1 className="hero-enter">
+            A thoughtful
+            <br />
+            interface.
+            <br />
+            <span>A lasting</span>
+            <br />
+            <span className="hero-last">
+              impression<span className="hero-period">.</span>
+            </span>
+          </h1>
+          <p className="hero-description hero-enter">
+            I’m <strong>Akanksha</strong>, a developer turning complex ideas
+            into clear, considered web experiences. Built with React. Refined
+            through the details.
+          </p>
+          <div className="button-row hero-enter">
+            <a href="#work" className="button primary">
+              Explore my work
+              <Braces size={18} />
+            </a>
+            <Resume />
+          </div>
+          <div className="hero-location hero-enter">
+            <MapPin size={14} />
+            <span>{portfolio.location}</span>
+            <span className="meta-divider" />
+            <span>Computer Science · Class of 2027</span>
+          </div>
+        </div>
+        <div className="hero-workspace hero-enter">
+          <div className="workspace-label">
+            <span className="workspace-dot" />
+            IN THE WORKSPACE<span>React / TypeScript</span>
+          </div>
+          <div className="workspace-art">
+            <div className="orbit orbit-one" aria-hidden="true" />
+            <div className="orbit orbit-two" aria-hidden="true" />
+            <div className="workspace-screen">
+              <div className="browser-bar">
+                <span className="browser-dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span>marketpulse / overview</span>
+                <Code2 size={14} />
+              </div>
+              <Image
+                src="/images/marketpulse.webp"
+                alt="A preview of MarketPulse, one of my full-stack projects"
+                width={1440}
+                height={960}
+                sizes="(max-width: 760px) 90vw, 44vw"
+                priority
+              />
+            </div>
+            <div className="code-note">
+              <span className="code-note-label">
+                <Braces size={16} />
+                the approach
+              </span>
+              <code>
+                <span>const</span> experience = {"{"}
+                <br />
+                &nbsp; clarity: <em>true</em>,<br />
+                &nbsp; detail: <em>&apos;intentional&apos;</em>,<br />
+                &nbsp; curiosity: <em>Infinity</em>
+                <br />
+                {"};"}
+              </code>
+              <div className="code-note-footer">
+                <GitBranch size={13} />
+                always a work in progress
+              </div>
+            </div>
+            <a href="#work" className="workspace-sticker">
+              <Sparkles size={21} />
+              <span>
+                Ideas into
+                <br />
+                <strong>interfaces.</strong>
+              </span>
+            </a>
+          </div>
+          <div className="workspace-bottom">
+            <span>DESIGN × ENGINEERING</span>
+            <span>Built to be explored.</span>
+          </div>
+        </div>
+      </div>
+      <div className="container hero-bottom">
+        <p>
+          Thoughtful on the surface.
+          <br />
+          <span>Considered underneath.</span>
+        </p>
+        <a href="#work" className="scroll-cue">
+          <span className="scroll-mouse" aria-hidden="true">
+            <i />
+          </span>
+          SCROLL TO EXPLORE
+        </a>
+        <span className="hero-signature">Less noise. More purpose.</span>
+      </div>
+    </section>
+  );
+}
+
+function Work() {
+  return (
+    <section id="work" className="section work-section">
+      <div className="container">
+        <div className="section-top">
+          <SectionHeading
+            label="SELECTED WORK"
+            title={
+              <>
+                Ideas made
+                <br />
+                <span className="serif-word">tangible.</span>
+              </>
+            }
+          >
+            Four projects. Different problems. The same attention to how the
+            experience comes together.
+          </SectionHeading>
+          <External href={portfolio.github} className="text-link">
+            <Github size={17} />
+            The code behind the craft
+          </External>
+        </div>
+        <div className="project-grid">
+          {projects.map((project, index) => (
+            <ProjectCard key={project.id} project={project} index={index} />
+          ))}
+        </div>
+        <p className="work-footnote">
+          <Globe size={14} />
+          Actual interfaces, captured from live sites and local project builds.
+          Open a demo or explore the implementation in its repository.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Skills() {
+  return (
+    <section id="skills" className="section toolkit-section">
+      <div className="container">
+        <div className="section-top">
+          <SectionHeading
+            label="THE TOOLKIT"
+            title={
+              <>
+                The right tools.
+                <br />
+                <span className="serif-word">Thoughtfully applied.</span>
+              </>
+            }
+          />
+          <p className="section-aside" data-reveal>
+            A stack shaped by building things, connecting the pieces, and
+            understanding what happens underneath.
+          </p>
+        </div>
+        <div className="skills-grid">
+          {skillGroups.map((group, index) => (
+            <article
+              className="skill-group"
+              key={group.title}
+              data-reveal
+              style={{ transitionDelay: `${index * 90}ms` }}
+            >
+              <div className="skill-icon">
+                {index === 0 ? (
+                  <Code2 />
+                ) : index === 1 ? (
+                  <Braces />
+                ) : (
+                  <GitBranch />
+                )}
+              </div>
+              <h3>{group.title}</h3>
+              <p>{group.description}</p>
+              <ul className="skill-list">
+                {group.skills.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
+              <p className="skill-evidence">{group.evidence}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className="section about-section">
+      <div className="container about-grid">
+        <div className="about-copy" data-reveal>
+          <SectionHeading
+            label="THE PERSON BEHIND THE PIXELS"
+            title={
+              <>
+                Curious by nature.
+                <br />
+                <span className="serif-word">Developer by choice.</span>
+              </>
+            }
+          />
+          <p className="about-lead">
+            I like the moment when a complicated idea starts to feel simple.
+          </p>
+          <p>
+            I’m a Computer Science undergraduate at JSS Academy of Technical
+            Education, Noida. I work primarily on the frontend, while building
+            the APIs, data models, and integrations that bring an interface to
+            life.
+          </p>
+          <p>
+            My projects take me from financial dashboards to AI workspaces.
+            Alongside them, I practice Data Structures and Algorithms in C++ to
+            keep strengthening the reasoning behind the code.
+          </p>
+          <External href={portfolio.leetcode} className="text-link">
+            <Code2 size={17} />
+            My problem-solving practice
+          </External>
+        </div>
+        <div className="about-record" data-reveal>
+          <div className="education-card">
+            <div className="record-label">
+              <GraduationCap size={19} />
+              <span>EDUCATION</span>
+            </div>
+            <p className="education-date">
+              {portfolio.educationDates}
+              <span>UNDERGRADUATE</span>
+            </p>
+            <h3>{portfolio.education}</h3>
+            <p>{portfolio.college}</p>
+            <div className="education-topics">
+              <span>Data structures & algorithms</span>
+              <span>Object-oriented programming</span>
+              <span>Databases & operating systems</span>
+            </div>
+          </div>
+          <div className="resume-card">
+            <div>
+              <p className="eyebrow">THE QUICK READ</p>
+              <h3>
+                My experience,
+                <br />
+                on one page.
+              </h3>
+              <p>Education, skills, and selected project work.</p>
+            </div>
+            <div className="button-row">
+              <Resume />
+              <Resume download />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <section id="contact" className="section contact-section">
+      <div className="container">
+        <div className="contact-inner" data-reveal>
+          <p className="eyebrow">
+            <span />
+            THE NEXT CHAPTER
+          </p>
+          <h2>
+            Good things start
+            <br />
+            with a <span className="serif-word">hello.</span>
+          </h2>
+          <p>
+            Have a developer opportunity or a project in mind?
+            <br />
+            I’d love to hear what you’re building.
+          </p>
+          <div className="contact-actions">
+            <a href={`mailto:${portfolio.email}`} className="button primary">
+              <Mail size={18} />
+              Let’s talk
+            </a>
+            <CopyEmail />
+          </div>
+          <a href={`mailto:${portfolio.email}`} className="email-text">
+            {portfolio.email}
+          </a>
+          <Socials />
+        </div>
+        <div className="contact-orbit" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: portfolio.name,
+    jobTitle: portfolio.role,
+    description:
+      "Computer Science undergraduate and frontend developer in Noida, India.",
+    sameAs: [portfolio.github, portfolio.linkedin, portfolio.leetcode],
+    ...(portfolio.siteUrl ? { url: portfolio.siteUrl } : {}),
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
+        }}
+      />
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <Navigation />
+      <main id="main">
+        <Hero />
+        <Work />
+        <Skills />
+        <About />
+        <Contact />
+      </main>
+      <footer className="footer">
+        <div className="container footer-inner">
+          <a href="#home" className="footer-brand">
+            Akanksha Sharma<span>.</span>
+          </a>
+          <span>Built with intention. And a little curiosity.</span>
+          <Experience />
+          <span>© {new Date().getFullYear()}</span>
+        </div>
+      </footer>
+    </>
+  );
+}

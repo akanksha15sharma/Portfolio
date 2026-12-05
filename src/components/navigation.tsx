@@ -1,10 +1,132 @@
-'use client';
-import {useEffect,useRef,useState} from 'react';
-import {Menu,X} from 'lucide-react';
-const links=[['home','Home'],['about','About'],['skills','Skills'],['projects','Projects'],['journey','Education'],['contact','Contact']];
-export default function Navigation({resume}:{resume:string}) {
- const [open,setOpen]=useState(false);const [active,setActive]=useState('home');const [scrolled,setScrolled]=useState(false);const trigger=useRef<HTMLButtonElement>(null);
- useEffect(()=>{const onScroll=()=>setScrolled(window.scrollY>20);onScroll();window.addEventListener('scroll',onScroll,{passive:true});const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)setActive(entry.target.id)},{rootMargin:'-15% 0px -55% 0px'});links.forEach(([id])=>{const el=document.getElementById(id);if(el)observer.observe(el)});return()=>{window.removeEventListener('scroll',onScroll);observer.disconnect()}},[]);
- useEffect(()=>{if(!open)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus()}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close)},[open]);
- return <header className={`header ${scrolled?'scrolled':''}`}><nav className="nav container" aria-label="Main navigation"><a href="#home" className="monogram" aria-label="Akanksha Sharma home">AS<span>.</span></a><button className="menu-toggle" ref={trigger} aria-expanded={open} aria-controls="main-links" aria-label={open?'Close navigation':'Open navigation'} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button><div id="main-links" className={`nav-links ${open?'open':''}`}>{links.map(([id,label])=><a key={id} href={`#${id}`} aria-current={active===id?'location':undefined} onClick={()=>setOpen(false)}>{label}</a>)}{resume?<a className="nav-cta" href={resume} download>Download Resume</a>:<a className="nav-cta" href="#contact" onClick={()=>setOpen(false)}>Let’s connect</a>}</div></nav></header>
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Menu, X, FileText } from "lucide-react";
+import { portfolio } from "@/data/portfolio";
+
+const links = [
+  ["work", "Work"],
+  ["skills", "Toolkit"],
+  ["about", "About"],
+  ["contact", "Contact"],
+];
+
+export default function Navigation() {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const current = links
+        .filter(
+          ([id]) =>
+            (document.getElementById(id)?.getBoundingClientRect().top ??
+              Infinity) <= 180,
+        )
+        .at(-1);
+      setActive(current?.[0] ?? "");
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 761px)");
+    const onResize = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+      desktop.removeEventListener("change", onResize);
+    };
+  }, [open]);
+
+  return (
+    <header
+      className="header"
+      ref={header}
+      onBlur={(event) => {
+        if (
+          open &&
+          !event.currentTarget.contains(event.relatedTarget as Node | null)
+        )
+          setOpen(false);
+      }}
+    >
+      <nav className="nav container" aria-label="Main navigation">
+        <a
+          href="#home"
+          className="brand"
+          onClick={() => setOpen(false)}
+          aria-label="Akanksha Sharma, home"
+        >
+          <span className="brand-mark" aria-hidden="true">
+            a<span>.</span>
+          </span>
+          <span>
+            Akanksha Sharma
+            <span className="brand-sub">DEVELOPER & PROBLEM SOLVER</span>
+          </span>
+        </a>
+        <button
+          ref={trigger}
+          className="menu-toggle"
+          aria-expanded={open}
+          aria-controls="main-links"
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <div id="main-links" className={`nav-links ${open ? "open" : ""}`}>
+          {links.map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={active === id ? "location" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {label}
+            </a>
+          ))}
+          <a
+            href={portfolio.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-resume"
+            onClick={() => setOpen(false)}
+          >
+            <FileText size={15} />
+            Résumé<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </nav>
+      <div className="scroll-progress" aria-hidden="true" />
+    </header>
+  );
 }

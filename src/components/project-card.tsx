@@ -1,7 +1,87 @@
-import { FaGithub as Github, FaLinkedin as Linkedin } from 'react-icons/fa';
-import Image from 'next/image';
-import {ExternalLink} from 'lucide-react';
-import type {Project} from '@/types';
-import {External} from './ui';
-export function ProjectVisual({project}:{project:Project}){return <div className={`project-visual ${project.theme}`}>{project.image?<Image src={project.image} alt={`${project.title} application screenshot`} fill sizes="(max-width: 767px) 100vw, 50vw"/>:<><div className="visual-grid"/><div className="visual-wordmark"><span>{project.symbol}</span><strong>{project.title==='AI Agent Platform'?'agent.flow':project.title==='Job Portal'?'nextrole':project.title==='Food Delivery Website'?'good food.':'imagine.'}</strong><small>{project.title==='AI Agent Platform'?'A workspace for intelligent possibilities.':project.title==='Job Portal'?'Your next chapter starts here.':project.title==='Food Delivery Website'?'A little inspiration. A lot of flavour.':'Give your imagination a canvas.'}</small></div><span className="placeholder-label">Illustrative cover · screenshot pending</span></>}</div>}
-export default function ProjectCard({project}:{project:Project}){return <article className="project-card"><ProjectVisual project={project}/><div className="project-content"><div className="project-title"><h3>{project.title}</h3></div><p>{project.description}</p><div className="badges">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>{(project.github||project.demo)&&<div className="project-actions">{project.github&&<External href={project.github}><Github size={16}/>Source code</External>}{project.demo&&<External href={project.demo}><ExternalLink size={16}/>Live demo</External>}</div>}</div></article>}
+import { FaGithub as Github } from "react-icons/fa";
+import Image from "next/image";
+import { Globe, Plus } from "lucide-react";
+import type { CSSProperties } from "react";
+import type { Project } from "@/types";
+import { External } from "./ui";
+
+export default function ProjectCard({
+  project,
+  index,
+}: {
+  project: Project;
+  index: number;
+}) {
+  return (
+    <article
+      className="project-card"
+      data-reveal
+      style={
+        {
+          "--project-accent": project.accent,
+          "--reveal-delay": `${(index % 2) * 100}ms`,
+        } as CSSProperties
+      }
+    >
+      <External
+        href={project.demo}
+        className="project-preview"
+        label={`Open ${project.title} live demo`}
+      >
+        <div className="browser-bar" aria-hidden="true">
+          <span className="browser-dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>{new URL(project.demo).hostname}</span>
+          <Globe size={13} />
+        </div>
+        <div className="project-image">
+          <Image
+            src={project.image}
+            alt={project.imageAlt}
+            width={1440}
+            height={960}
+            sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1240px) 46vw, 560px"
+          />
+        </div>
+        <span className="preview-action">
+          Explore live project
+          <Globe size={16} />
+        </span>
+      </External>
+      <p className="capture-note">{project.capture}</p>
+      <div className="project-copy">
+        <p className="project-category">{project.category}</p>
+        <h3>{project.title}</h3>
+        <p className="project-description">{project.description}</p>
+        <ul className="tags" aria-label={`${project.title} technologies`}>
+          {project.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+        <div className="project-links">
+          <External href={project.demo}>
+            <Globe size={16} />
+            Live demo<span className="sr-only">: {project.title}</span>
+          </External>
+          <External href={project.github}>
+            <Github size={16} />
+            Source code<span className="sr-only">: {project.title}</span>
+          </External>
+        </div>
+        <details className="project-details">
+          <summary>
+            Under the hood
+            <Plus size={17} aria-hidden="true" />
+          </summary>
+          <div>
+            <p>{project.detail}</p>
+            <p className="project-scope">{project.scope}</p>
+          </div>
+        </details>
+      </div>
+    </article>
+  );
+}

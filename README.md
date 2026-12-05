@@ -1,45 +1,59 @@
-# Akanksha Sharma — Frontend Portfolio
+# Akanksha Sharma — Developer Portfolio
 
-A complete responsive portfolio built with Next.js App Router, strict TypeScript, Tailwind CSS, Manrope via next/font, and Lucide. Server Components render the content; only the navigation requires client JavaScript. Native details elements provide the accessible FAQ. CSS handles motion and respects reduced-motion preferences.
+An editorial portfolio built around real project evidence: MarketPulse, AI Agent Platform, Occasio, and TaskFlow. Ink surfaces, lime accents, contrasting sans/serif typography, and a layered product workspace give the site a distinct identity. The page moves through selected work, toolkit, about/education, and direct contact.
 
-## Run locally
+## Run
 
-Requires Node.js 20.9+ and npm.
+Use Node.js 22.13+ within the 22.x release line and npm.
 
 ```sh
-npm install
-cp .env.example .env.local
+npm ci
 npm run dev
-npm run typecheck
 npm run lint
 npm run build
+npm run typecheck
 npm start
 ```
 
-The project exports static production files to `out/`. For static preview use `npx serve out`. `npm start` uses the included dependency-free Node static server with correct MIME types, path validation, and a real 404 response. It requires a successful production build first.
+The production build statically exports to `out/`. `npm start` serves that output with correct image/font/PDF MIME types and real 404 responses. The build explicitly uses webpack to avoid the environment's Turbopack worker/port failure. Both Geist fonts are local, licensed under the bundled SIL OFL, so builds do not fetch Google Fonts.
 
-## Content and verification
+## Content and architecture
 
-Edit `src/data/portfolio.ts` to update identity, skills, project descriptions, FAQ, and learning milestones. Add verified email and LinkedIn URLs to enable their links. Add a real resume to `public/resume.pdf` and set `portfolio.resume` to `/resume.pdf`; resume controls appear automatically. No resume is fabricated or included.
+- `src/app/page.tsx`: server-rendered hero, work, toolkit, education/about, and contact sections.
+- `src/data/portfolio.ts`: identity, verified project descriptions, stacks, demo/source URLs, and toolkit groups.
+- `src/types/index.ts`: project content contract, including screenshot provenance.
+- `src/components/project-card.tsx`: actual interface capture, source/demo actions, and native expandable engineering notes.
+- `src/components/navigation.tsx`: responsive disclosure navigation, active-section tracking, outside-click closing, and Escape focus return.
+- `src/components/experience.tsx`: progressive reveal enhancement, frame-coalesced scroll progress, persisted motion controls, and accessible copy-email feedback.
+- `src/components/ui.tsx`: shared links, résumé viewing/downloading, headings, and social actions.
+- `src/app/globals.css`: design tokens, responsive layouts, hover/focus states, and reduced-motion rules.
+- `public/resume.pdf`: the existing `Akanksha-Resume.pdf` supplied in the local Downloads folder, preserved unchanged.
 
-Projects have optional `github`, `demo`, and `image` fields; unavailable links are hidden. Add actual screenshots under `public/images/`, then set the image path to render with next/image. Existing covers are CSS illustrations explicitly labeled as placeholders. Project summaries and technology suggestions came from the brief and have not been checked against project code. Verify the code before updating `verified` or adding detailed implementation claims. The featured case study clearly describes design intent and review goals. Education dates are learning-stage labels until real dates are supplied. Availability is false and not displayed. No form, employment, metrics, testimonials, or achievements are invented.
+Static content remains server rendered. Animation uses CSS transforms/opacity and IntersectionObserver rather than a scrolling/animation library. Offscreen content is visible without JavaScript; mobile navigation has a no-JavaScript fallback. System reduced-motion settings override animation, and a persistent footer control pauses motion. Clipboard failure leaves a direct mail link and manual-copy instructions.
 
-Set `NEXT_PUBLIC_SITE_URL` to your HTTPS production origin (without trailing slash) before building. This enables canonical metadata, Person URL, robots sitemap reference, and sitemap entries. Open Graph and Twitter text metadata are included; add a real social preview image if desired.
+The résumé is an existing document, not a newly audited technical specification. Current repository evidence takes precedence for portfolio project stacks and scope; review the PDF separately when updating résumé claims.
 
-## Architecture
+## Project evidence
 
-- `src/app`: page, layout, global tokens, metadata routes, favicon, 404
-- `src/components`: navigation, reusable heading/actions/socials, project cards
-- `src/data/portfolio.ts`: typed editable content
-- `src/types`: shared Project type
-- `public/images`: actual project screenshots when available
+See [project evidence](docs/project-evidence.md) for exact repositories, deployment URLs, capture provenance, and verification limits. Screenshots are real application renders, not generated mockups. AI Agent Platform and TaskFlow use isolated local/test workspaces, labeled beside their captures. MarketPulse and Occasio were captured from the live deployments. All images are compressed local WebP files; project screenshots total approximately 303 KiB.
 
-The static host must serve `out/404.html` for unmatched routes. Images are rendered using next/image with static-export-compatible unoptimized mode; supply appropriately compressed local screenshots. The Google font is optimized at build time. No animation dependency is required.
+## Production origin
 
-## Validation
+Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS production origin before building. On Vercel, `VERCEL_PROJECT_PRODUCTION_URL` is used as a fallback. This enables canonical metadata, social preview URLs, Person URL, and sitemap entries. No production origin is invented when neither value exists; local builds omit absolute social images and return an empty sitemap. The social preview asset is included at `public/images/social-preview.png`.
 
-Run typecheck, ESLint, and build after editing. Check keyboard focus, mobile navigation, Escape handling, FAQ toggles, real downloads, and external URLs before public launch. Lighthouse targets require measurements on the final deployment and are not guaranteed.
+Deploy `out/` to a static host and configure unknown routes to return `404.html` with a 404 status. GitHub Actions runs lint, build, and typecheck on pushes and pull requests. A GitHub push alone does not prove deployment success.
 
-## Current environment verification
+## Browser QA
 
-Source checks passed for internal anchor destinations, required navigation section IDs, one H1, strict TypeScript configuration, and static-server JavaScript syntax. Dependency installation failed because registry.npmjs.org could not be resolved (EAI_AGAIN). TypeScript, project ESLint, production build, visual browser QA, external-link reachability, and Lighthouse remain unverified. Source synchronization/publication also failed because git.chatgpt-team.site could not be resolved. No deployment is claimed. Supplied GitHub and LeetCode URLs are used verbatim.
+A repeatable integration runner uses the installed Google Chrome and an isolated profile, serves the real production export on loopback, and saves artifacts under `/tmp/portfolio-qa-*`:
+
+```sh
+npm run build
+npm run test:browser
+# Optional automated accessibility audit; provide a local axe-core script:
+PORTFOLIO_AXE_PATH=/tmp/portfolio-axe.min.js npm run test:browser
+```
+
+Use `CHROME_BIN` if Chrome is installed elsewhere. The runner checks 320, 375, 390, 768, 1024, and 1440 pixel widths; horizontal overflow; internal destinations; project disclosures; mobile navigation; Escape focus return; persisted pause/reduced-motion behavior; clipboard; reflow; server-rendered content without JavaScript; asset MIME types; and a real missing-route 404. It captures desktop/mobile sections and reports browser exceptions. When axe-core is supplied, it audits the full page at mobile/desktop widths with all reveal content visible through reduced-motion mode.
+
+Local timing measurements are lab observations, not field Core Web Vitals or a guaranteed Lighthouse score. Physical-device, exhaustive screen-reader, and authenticated project backend audits are separate from this portfolio QA.
