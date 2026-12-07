@@ -14,44 +14,46 @@ const mono = localFont({
   display: "swap",
   variable: "--font-geist-mono",
 });
-const title = "Akanksha Sharma — Developer & Problem Solver";
+const title = "Akanksha Sharma | Frontend Developer";
 const description =
-  "Thoughtful interfaces, considered engineering. Explore FlowCraft, TaskFlow, Occasio, and Job Portal — selected projects by Akanksha Sharma.";
+  "Frontend developer building thoughtful React, Next.js, and TypeScript applications. Explore FlowCraft, TaskFlow, Occasio, and Job Portal by Akanksha Sharma.";
 
 export const metadata: Metadata = {
   title,
   description,
-  ...(portfolio.siteUrl
-    ? {
-        metadataBase: new URL(portfolio.siteUrl),
-        alternates: { canonical: "/" },
-      }
-    : {}),
+  metadataBase: new URL(portfolio.siteUrl),
+  alternates: { canonical: "/" },
+  applicationName: "Akanksha Sharma Portfolio",
+  authors: [{ name: portfolio.name, url: portfolio.siteUrl }],
   openGraph: {
     title,
     description,
     type: "website",
     locale: "en_IN",
-    images: portfolio.siteUrl
-      ? [
-          {
-            url: "/images/social-preview.png",
-            width: 1200,
-            height: 630,
-            alt: "Akanksha Sharma — thoughtful interfaces, considered engineering",
-          },
-        ]
-      : [],
-    ...(portfolio.siteUrl ? { url: portfolio.siteUrl } : {}),
+    siteName: "Akanksha Sharma · Frontend Developer",
+    images: [
+      {
+        url: "/images/akanksha-social-preview.png",
+        type: "image/png",
+        width: 1200,
+        height: 630,
+        alt: "Akanksha Sharma, Frontend Developer — React, Next.js, TypeScript. Featured work: FlowCraft, TaskFlow, Occasio, and Job Portal.",
+      },
+    ],
+    url: portfolio.siteUrl,
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: portfolio.siteUrl ? ["/images/social-preview.png"] : [],
+    images: [
+      {
+        url: "/images/akanksha-social-preview.png",
+        alt: "Akanksha Sharma — Frontend Developer portfolio",
+      },
+    ],
   },
   robots: { index: true, follow: true },
-  icons: { icon: "/icon.svg" },
 };
 export const viewport: Viewport = { themeColor: "#0b0e0c" };
 

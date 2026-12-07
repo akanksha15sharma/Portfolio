@@ -15,9 +15,7 @@ export const portfolio = {
   location: "Noida, India",
   siteUrl: (
     process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "")
+    "https://portfolio-inky-two-10.vercel.app"
   ).replace(/\/$/, ""),
 };
 

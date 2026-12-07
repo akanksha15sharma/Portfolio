@@ -55,7 +55,9 @@ Pointer depth is limited to 5px horizontally/4px vertically and scroll depth to 
 
 ## Production origin
 
-Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS production origin before building. On Vercel, `VERCEL_PROJECT_PRODUCTION_URL` is used as a fallback. This enables canonical metadata, social preview URLs, Person URL, and sitemap entries. No production origin is invented when neither value exists; local builds omit absolute social images and return an empty sitemap. The social preview asset is included at `public/images/social-preview.png`.
+The verified production origin is https://portfolio-inky-two-10.vercel.app. It is the default for canonical metadata, social preview URLs, Person URL, robots, and sitemap entries in every build. `NEXT_PUBLIC_SITE_URL` can override it when moving to a new production domain; preview deployment aliases are deliberately not used as the fallback.
+
+The 1200 × 630 PNG at `public/images/akanksha-social-preview.png` includes the owner's portrait, name, role, and current projects. Open Graph and large-image Twitter cards use absolute image URLs. Next.js file conventions provide an SVG icon, a multi-size ICO favicon, and a 180 × 180 Apple icon. Regenerate these static assets with `node scripts/generate-brand-assets.mjs` (Chrome required). Sharing platforms cache previews; previously shared messages may retain older cards.
 
 Deploy `out/` to a static host and configure unknown routes to return `404.html` with a 404 status. GitHub Actions runs lint, build, and typecheck on pushes and pull requests. A GitHub push alone does not prove deployment success.
 
