@@ -71,7 +71,7 @@ export default function ProjectCard({
           ) : (
             <span className="unavailable-link">
               <Globe size={16} />
-              Demo coming soon
+              Demo unavailable
             </span>
           )}
           {project.github ? (

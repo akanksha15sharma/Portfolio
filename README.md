@@ -35,7 +35,7 @@ The production build statically exports to `out/`. `npm start` serves that outpu
 
 Static content remains server rendered. Animation uses CSS transforms/opacity and IntersectionObserver rather than a scrolling/animation library. Offscreen content is visible without JavaScript; mobile navigation has a no-JavaScript fallback. System reduced-motion settings override animation, and a persistent footer control pauses motion. Clipboard failure leaves a direct mail link and manual-copy instructions.
 
-The résumé is an existing document, not a newly audited technical specification. Current repository evidence takes precedence for portfolio project stacks and scope; review the PDF separately when updating résumé claims.
+The one-page résumé uses the current four projects and verified portfolio facts. Regenerate it with `node scripts/generate-resume.mjs` (requires installed Chrome or `CHROME_BIN`) after updating project data. The generated PDF includes selectable text, document tags, and clickable contact, repository, and published demo links.
 
 ## Project evidence
 

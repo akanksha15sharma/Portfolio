@@ -134,6 +134,7 @@ try {
     ["/resume.pdf", 200, "application/pdf"],
     ["/missing-page", 404, "text/html"],
     ["/images/flowcraft-dashboard.webp", 200, "image/webp"],
+    ["/images/akanksha-profile.webp", 200, "image/webp"],
     ["/fonts/geist-latin.woff2", 200, "font/woff2"],
     ["/robots.txt", 200, "text/plain"],
     ["/sitemap.xml", 200, "application/xml"],
@@ -163,6 +164,44 @@ try {
     await ready(page);
     await theme(page, "dark");
     assert.equal(await page.locator("h1").count(), 1);
+    const portrait = page.locator(".portrait-frame img");
+    await portrait.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".portrait-frame img");
+      return image?.complete && image.naturalWidth === 320;
+    });
+    assert.equal(await portrait.getAttribute("alt"), "Akanksha Sharma");
+    assert.equal(await portrait.getAttribute("src"), "/images/akanksha-profile.webp");
+    assert.deepEqual(await page.locator(".portrait-frame").evaluate((frame) =>
+      [frame.offsetWidth, frame.offsetHeight]), [62, 72]);
+    if (width === 1440) {
+      const expectedLinks = [
+        ["flowcraft", "https://github.com/akanksha15sharma/FlowCraft", "https://flow-craft-two.vercel.app/"],
+        ["taskflow", "https://github.com/akanksha15sharma/TaskFlow", "https://taskflow-iota-two-78.vercel.app/"],
+        ["occasio", "https://github.com/akanksha15sharma/AI-Events-Organiser", "https://ai-events-organiser-six.vercel.app/"],
+        ["job-portal", "https://github.com/akanksha15sharma/Job-Portal"],
+      ];
+      for (const [id, github, demo] of expectedLinks) {
+        const links = await page.locator(`#project-${id} .project-links a`).evaluateAll(
+          (anchors) => anchors.map((anchor) => anchor.href),
+        );
+        assert.deepEqual(links, demo ? [demo, github] : [github]);
+      }
+      assert.ok(await page.locator('#project-job-portal .unavailable-link').isVisible());
+      assert.deepEqual(await page.locator('a[href^="mailto:"]').evaluateAll(
+        (anchors) => [...new Set(anchors.map((anchor) => anchor.getAttribute("href")))],
+      ), ["mailto:akankshasharma15082005@gmail.com"]);
+      for (const href of ["https://github.com/akanksha15sharma", "https://www.linkedin.com/in/akanksha-sharma-40a185303/", "https://leetcode.com/u/Akanksha1508/"]) {
+        assert.ok(await page.locator(`a[href="${href}"]`).count(), href);
+      }
+      const downloadEvent = page.waitForEvent("download");
+      await page.locator("a[download]").click();
+      const download = await downloadEvent;
+      assert.equal(download.suggestedFilename(), "Akanksha-Sharma-Resume.pdf");
+      assert.equal(await download.failure(), null);
+      assert.deepEqual(await readFile(await download.path()), await readFile("public/resume.pdf"));
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    }
     assert.deepEqual(await page.locator(".project-card h3").allTextContents(), [
       "FlowCraft",
       "TaskFlow",

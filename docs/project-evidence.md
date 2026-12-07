@@ -30,4 +30,4 @@ Fresh dashboard, editor and execution PNGs were captured from that session and c
 - **Occasio:** the verified live public homepage capture retained from the prior redesign. Photography is part of the deployed application's interface.
 - **Job Portal:** genuine local production-build homepage and job-search captures. Listings are illustrative; browser-local applications are not submissions to employers. Its demo remains unavailable until a real URL is supplied and verified.
 
-No remote iframe is loaded by the portfolio. The existing résumé PDF is preserved unchanged; project selection in that document is separate from the website showcase.
+No remote iframe is loaded by the portfolio. The downloadable one-page résumé now uses the same four projects, stacks, and feature evidence as the website; `scripts/generate-resume.mjs` generates it from the shared portfolio data.

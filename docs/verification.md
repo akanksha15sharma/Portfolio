@@ -36,10 +36,21 @@ The showcase contains FlowCraft, TaskFlow, Occasio, and Job Portal. FlowCraft is
 
 The supplied profile photo is now configured through `portfolio.photo`. The existing portrait frame and layout are preserved. The original `Ak.png` is retained locally and excluded from Git; the published WebP is resized, compressed, and stripped of source metadata.
 
-Physical-device and exhaustive screen-reader reviews remain separate. The original résumé PDF is unchanged. A GitHub push does not establish that a hosting deployment has completed.
+Physical-device and exhaustive screen-reader reviews remain separate. The résumé now matches the four current projects. A GitHub push does not establish that a hosting deployment has completed.
 
 ## Supplied portrait update
 
 The supplied `Ak.png` (2,204,856 bytes) was resized to 320 × 383 and encoded as WebP at 24,026 bytes, a 98.91% reduction. The original remains local and ignored by Git. Its appearance was not generatively altered, and no layout or theme styles changed.
 
 Relevant checks passed: ESLint on the two touched application files, production build including TypeScript, image decoding and HTTP/MIME delivery, descriptive alt text, and portrait rendering at 320px/1440px in dark/light themes. The logical frame remains 62 × 72 with the original transform and cover behavior, with no horizontal overflow or browser exceptions. Targeted artifacts: `/tmp/portfolio-portrait-IjDJt8`.
+
+## Final link and download review — 7 December 2026
+
+- All four project repository URLs and the GitHub profile returned HTTP 200. FlowCraft, TaskFlow, and Occasio demos returned HTTP 200 and rendered their actual interfaces in isolated Chrome contexts without page exceptions.
+- Job Portal has no published repository homepage or independently verified demo. Its noninteractive label now reads “Demo unavailable”; no speculative URL is published.
+- LinkedIn returned HTTP 429 and LeetCode HTTP 403 to automated requests. Their configured paths match the supplied résumé; automated availability remains unconfirmed. Email and phone links match the existing document. No message was sent and mailbox delivery was not tested.
+- Replaced the outdated résumé project selection with FlowCraft, TaskFlow, Occasio, and Job Portal, using shared portfolio facts. PDF inspection confirms one A4 page, selectable text, tagged output, and clickable email, phone, profile, source, and verified demo links. The existing phone number is preserved. The PDF is 47,054 bytes.
+- Added production-browser checks for all project action URLs, contact hrefs, portrait source/dimensions/alt text, and an actual résumé download with filename and byte-for-byte comparison to the published asset.
+- Vercel verification needs the owner's production URL: the repository has no homepage, no public deployment records, no local Vercel project binding, and no Vercel commit status. These absent records do not establish whether a deployment exists. The owner was asked for the production URL; no deployment success is claimed.
+
+Final local checks passed: `npm run lint`, `npm run build` (including TypeScript/static export), `npm run test:browser`, and `git diff --check`. Browser coverage passed at 1440, 1024, 768, 390, 375, and 320 pixels in both themes, including download bytes, contact copy, portrait, project previews, keyboard interactions, reduced motion, no-JavaScript fallback, MIME types, and 404 handling. Artifacts: `/tmp/portfolio-qa-jxv70p`. This run did not enable the optional axe audit and does not claim a fresh automated accessibility audit.
