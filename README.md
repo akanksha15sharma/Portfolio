@@ -49,7 +49,7 @@ FlowCraft, TaskFlow, and Occasio have verified live demos. FlowCraft’s source 
 
 The header toggle selects light/dark appearance. With no saved choice, the system color scheme applies; explicit choices persist and take precedence. An inline script sets the root theme before the first frame, with hydration suppression limited to that expected root-attribute difference. Storage failures preserve usable session behavior. Theme colors use shared semantic roles across cards, dialogs, controls, and text.
 
-The owner has been asked to attach a profile photo. Until one is supplied, the hero uses the existing initials instead of a fabricated portrait. Add the approved image under `public/images/` and set `portfolio.photo` in the content file; the portrait frame is already implemented.
+The supplied portrait is served from `public/images/akanksha-profile.webp`, configured through `portfolio.photo`. It is resized and WebP-compressed for the existing 62 × 72 portrait frame. The original `Ak.png` remains local and is Git-ignored; only the optimized, metadata-free asset is published.
 
 Pointer depth is limited to 5px horizontally/4px vertically and scroll depth to 22px, updated only on input frames. Coarse pointers and reduced-motion preferences suppress parallax. Skill icons reveal once and react on hover; no continuous icon spinning or background animation is introduced. Native dialogs retain keyboard focus, Escape closure, focus return, and original-size image scrolling.
 

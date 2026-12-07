@@ -64,6 +64,7 @@ function Hero() {
                   alt="Akanksha Sharma"
                   width={160}
                   height={200}
+                  sizes="62px"
                 />
               ) : (
                 <span className="portrait-monogram" aria-hidden="true">

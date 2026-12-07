@@ -34,6 +34,12 @@ Visual inspection covered the dark and mineral-white hero, desktop/mobile compos
 
 The showcase contains FlowCraft, TaskFlow, Occasio, and Job Portal. FlowCraft is Completed and independently marked as the lead feature. Its source and production actions use the published repository/homepage confirmed during the preceding implementation review. Screenshots preserve actual application content; mobile frames use genuine mobile captures. See [project evidence](project-evidence.md) for provenance and project limits.
 
-The owner has been asked to attach a profile photo. Until supplied, the hero uses the existing initials. No portrait is fabricated. The approved local photo can be configured through `portfolio.photo` without changing the layout.
+The supplied profile photo is now configured through `portfolio.photo`. The existing portrait frame and layout are preserved. The original `Ak.png` is retained locally and excluded from Git; the published WebP is resized, compressed, and stripped of source metadata.
 
 Physical-device and exhaustive screen-reader reviews remain separate. The original résumé PDF is unchanged. A GitHub push does not establish that a hosting deployment has completed.
+
+## Supplied portrait update
+
+The supplied `Ak.png` (2,204,856 bytes) was resized to 320 × 383 and encoded as WebP at 24,026 bytes, a 98.91% reduction. The original remains local and ignored by Git. Its appearance was not generatively altered, and no layout or theme styles changed.
+
+Relevant checks passed: ESLint on the two touched application files, production build including TypeScript, image decoding and HTTP/MIME delivery, descriptive alt text, and portrait rendering at 320px/1440px in dark/light themes. The logical frame remains 62 × 72 with the original transform and cover behavior, with no horizontal overflow or browser exceptions. Targeted artifacts: `/tmp/portfolio-portrait-IjDJt8`.

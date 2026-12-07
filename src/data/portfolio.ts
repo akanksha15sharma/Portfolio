@@ -3,7 +3,7 @@ import type { Project } from "@/types";
 export const portfolio = {
   name: "Akanksha Sharma",
   role: "Frontend Developer",
-  photo: "",
+  photo: "/images/akanksha-profile.webp",
   email: "akankshasharma15082005@gmail.com",
   linkedin: "https://www.linkedin.com/in/akanksha-sharma-40a185303/",
   github: "https://github.com/akanksha15sharma",
