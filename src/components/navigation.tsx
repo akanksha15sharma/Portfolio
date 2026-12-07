@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, FileText } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
+import ThemeToggle from "./theme-toggle";
 
 const links = [
   ["work", "Work"],
@@ -93,16 +94,6 @@ export default function Navigation() {
             <span className="brand-sub">DEVELOPER & PROBLEM SOLVER</span>
           </span>
         </a>
-        <button
-          ref={trigger}
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="main-links"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
         <div id="main-links" className={`nav-links ${open ? "open" : ""}`}>
           {links.map(([id, label]) => (
             <a
@@ -124,6 +115,19 @@ export default function Navigation() {
             <FileText size={15} />
             Résumé<span className="sr-only"> (opens in a new tab)</span>
           </a>
+        </div>
+        <div className="nav-actions">
+          <ThemeToggle />
+          <button
+            ref={trigger}
+            className="menu-toggle"
+            aria-expanded={open}
+            aria-controls="main-links"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
         </div>
       </nav>
       <div className="scroll-progress" aria-hidden="true" />

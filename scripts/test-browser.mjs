@@ -1,382 +1,488 @@
-// Integration QA against the actual static production output, using installed Chrome.
-// Optional: PORTFOLIO_AXE_PATH=/path/to/axe.min.js adds WCAG automated checks.
+// Integration QA against the actual static export and an installed Chrome.
+// Optional PORTFOLIO_AXE_PATH enables WCAG audits without runtime network access.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { chromium } from "playwright-core";
 
 const artifacts = await mkdtemp("/tmp/portfolio-qa-");
-const port = 4178;
-const origin = `http://127.0.0.1:${port}`;
+const origin = "http://127.0.0.1:4178";
+const errors = [],
+  results = [];
 const server = spawn(process.execPath, ["scripts/serve.mjs"], {
-  env: { ...process.env, PORT: String(port) },
+  env: { ...process.env, PORT: "4178" },
   stdio: ["ignore", "pipe", "pipe"],
 });
-const chrome = spawn(
-  process.env.CHROME_BIN || "/usr/bin/google-chrome",
-  [
-    "--headless",
-    "--no-sandbox",
-    "--disable-dev-shm-usage",
-    "--remote-debugging-pipe",
-    `--user-data-dir=${artifacts}/profile`,
-    "--no-first-run",
-    "--disable-background-networking",
-    "about:blank",
-  ],
-  { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] },
-);
-let seq = 0,
-  buffer = "";
-const pending = new Map(),
-  errors = [],
-  results = [];
+let browser,
+  serverLog = "";
+for (const stream of [server.stdout, server.stderr])
+  stream.on("data", (chunk) => {
+    serverLog = (serverLog + chunk).slice(-4000);
+  });
 const deadline = setTimeout(() => {
-  chrome.kill("SIGKILL");
   server.kill("SIGTERM");
   process.exitCode = 1;
-}, 180000);
-function send(method, params = {}, sessionId) {
-  return new Promise((resolve, reject) => {
-    const id = ++seq;
-    const timer = setTimeout(() => {
-      pending.delete(id);
-      reject(Error(`Chrome timed out: ${method}`));
-    }, 20000);
-    pending.set(id, { resolve, reject, timer });
-    chrome.stdio[3].write(
-      JSON.stringify({
-        id,
-        method,
-        params,
-        ...(sessionId ? { sessionId } : {}),
-      }) + "\0",
+  void browser?.close();
+}, 240000);
+const axeSource = process.env.PORTFOLIO_AXE_PATH
+  ? await readFile(process.env.PORTFOLIO_AXE_PATH, "utf8")
+  : null;
+const theme = (page, value) =>
+  page.waitForFunction(
+    (value) => document.documentElement.dataset.theme === value,
+    value,
+  );
+const ready = async (page) => {
+  await page.locator("html.motion-ready").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+};
+const overflow = async (page, label) =>
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    label,
+  );
+const shot = (page, label) =>
+  page.screenshot({
+    path: join(artifacts, `${label}.png`),
+    animations: "disabled",
+  });
+const setTheme = async (page, value) => {
+  if ((await page.locator("html").getAttribute("data-theme")) !== value)
+    await page.locator(".theme-toggle").click();
+  await theme(page, value);
+};
+const audit = async (page, label, selector) => {
+  if (!axeSource) return;
+  // Measure settled colors and dialog opacity, rather than a transition frame.
+  await page.waitForTimeout(400);
+  if (!(await page.evaluate(() => Boolean(window.axe))))
+    await page.addScriptTag({ content: axeSource });
+  const violations = await page.evaluate(async (selector) => {
+    const report = await window.axe.run(
+      selector ? document.querySelector(selector) : document,
+      {
+        runOnly: {
+          type: "tag",
+          values: ["wcag2a", "wcag2aa", "wcag21aa", "best-practice"],
+        },
+      },
     );
+    return report.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      nodes: v.nodes.map((n) => n.target),
+    }));
+  }, selector);
+  await writeFile(
+    join(artifacts, `axe-${label}.json`),
+    JSON.stringify(violations, null, 2),
+  );
+  assert.deepEqual(violations, [], `${label} accessibility`);
+};
+async function context(options) {
+  const context = await browser.newContext({
+    colorScheme: "dark",
+    reducedMotion: "no-preference",
+    deviceScaleFactor: 1,
+    ...options,
+  });
+  await context.route("**/*", (route) =>
+    new URL(route.request().url()).origin === origin
+      ? route.continue()
+      : route.abort(),
+  );
+  await context.addInitScript(() => {
+    requestAnimationFrame(() => {
+      window.__firstTheme = document.documentElement.dataset.theme;
+    });
+    window.__vitals = { cls: 0, lcp: 0 };
+    new PerformanceObserver((list) =>
+      list.getEntries().forEach((entry) => {
+        if (!entry.hadRecentInput) window.__vitals.cls += entry.value;
+      }),
+    ).observe({ type: "layout-shift", buffered: true });
+    new PerformanceObserver((list) =>
+      list.getEntries().forEach((entry) => {
+        window.__vitals.lcp = entry.startTime;
+      }),
+    ).observe({ type: "largest-contentful-paint", buffered: true });
+  });
+  return context;
+}
+function pageErrors(page) {
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
   });
 }
-chrome.stdio[4].on("data", (chunk) => {
-  buffer += chunk;
-  let end;
-  while ((end = buffer.indexOf("\0")) >= 0) {
-    const raw = buffer.slice(0, end);
-    buffer = buffer.slice(end + 1);
-    if (!raw) continue;
-    const message = JSON.parse(raw),
-      waiter = pending.get(message.id);
-    if (waiter) {
-      clearTimeout(waiter.timer);
-      pending.delete(message.id);
-      if (message.error) waiter.reject(Error(message.error.message));
-      else waiter.resolve(message.result);
-    }
-    if (message.method === "Runtime.exceptionThrown")
-      errors.push(message.params.exceptionDetails.text);
-    if (
-      message.method === "Log.entryAdded" &&
-      message.params.entry.level === "error"
-    )
-      errors.push(message.params.entry.text);
-  }
-});
-const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
-  for (let i = 0; i < 80; i++) {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (server.exitCode !== null) throw Error(`Preview exited: ${serverLog}`);
     try {
       if ((await fetch(origin)).ok) break;
     } catch {
-      /* Wait for the owned server. */
+      /* Wait for the owned preview. */
     }
-    if (i === 79) throw Error("Static preview did not start");
-    await pause(100);
+    if (attempt === 59) throw Error(`Preview not ready: ${serverLog}`);
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  for (const [path, status, type] of [
+  for (const [path, status, mime] of [
     ["/", 200, "text/html"],
     ["/resume.pdf", 200, "application/pdf"],
     ["/missing-page", 404, "text/html"],
-    ["/images/marketpulse.webp", 200, "image/webp"],
+    ["/images/flowcraft-dashboard.webp", 200, "image/webp"],
     ["/fonts/geist-latin.woff2", 200, "font/woff2"],
     ["/robots.txt", 200, "text/plain"],
     ["/sitemap.xml", 200, "application/xml"],
   ]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, status, path);
-    assert.ok(response.headers.get("content-type").includes(type), path);
+    assert.ok(
+      response.headers.get("content-type").includes(mime),
+      `${path} MIME`,
+    );
   }
-  const { targetId } = await send("Target.createTarget", {
-    url: "about:blank",
+  browser = await chromium.launch({
+    executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome",
+    headless: true,
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
-  const { sessionId } = await send("Target.attachToTarget", {
-    targetId,
-    flatten: true,
-  });
-  const s = (method, params) => send(method, params, sessionId);
-  await s("Page.enable");
-  await s("Runtime.enable");
-  await s("Log.enable");
-  await s("Network.enable");
-  await s("Network.setBlockedURLs", { urls: ["https://*"] });
-  const evaluate = async (expression) => {
-    const value = await s("Runtime.evaluate", {
-      expression,
-      returnByValue: true,
-      awaitPromise: true,
+  for (const width of [1440, 1024, 768, 390, 375, 320]) {
+    const mobile = width < 761;
+    const ctx = await context({
+      viewport: { width, height: 960 },
+      isMobile: mobile,
+      hasTouch: mobile,
     });
-    if (value.exceptionDetails)
-      throw Error(JSON.stringify(value.exceptionDetails));
-    return value.result.value;
-  };
-  const until = async (expression) => {
-    for (let i = 0; i < 100; i++) {
-      if (await evaluate(expression)) return;
-      await pause(50);
-    }
-    throw Error(`Condition not met: ${expression}`);
-  };
-  const click = async (selector) => {
-    await evaluate(
-      `document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center',behavior:'instant'})`,
-    );
-    await pause(80);
-    const point = await evaluate(
-      `(() => { const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`,
-    );
-    await s("Input.dispatchMouseEvent", {
-      type: "mousePressed",
-      button: "left",
-      clickCount: 1,
-      ...point,
-    });
-    await s("Input.dispatchMouseEvent", {
-      type: "mouseReleased",
-      button: "left",
-      clickCount: 1,
-      ...point,
-    });
-  };
-  const screenshot = async (name) => {
-    const shot = await s("Page.captureScreenshot", {
-      format: "png",
-      captureBeyondViewport: false,
-    });
-    await writeFile(
-      join(artifacts, name + ".png"),
-      Buffer.from(shot.data, "base64"),
-    );
-  };
-  await s("Page.addScriptToEvaluateOnNewDocument", {
-    source: `window.__vitals={cls:0,lcp:0};new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)window.__vitals.cls+=e.value})).observe({type:'layout-shift',buffered:true});new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__vitals.lcp=e.startTime)).observe({type:'largest-contentful-paint',buffered:true});`,
-  });
-  let axeSource;
-  if (process.env.PORTFOLIO_AXE_PATH)
-    axeSource = await readFile(process.env.PORTFOLIO_AXE_PATH, "utf8");
-  for (const width of [320, 375, 390, 768, 1024, 1440]) {
-    await s("Emulation.setDeviceMetricsOverride", {
-      width,
-      height: 960,
-      deviceScaleFactor: 1,
-      mobile: width < 761,
-    });
-    await s("Page.navigate", { url: origin });
-    await until(
-      `document.readyState==='complete' && document.documentElement.classList.contains('motion-ready')`,
-    );
-    await evaluate("document.fonts.ready");
-    await pause(1000);
-    assert.equal(await evaluate('document.querySelectorAll("h1").length'), 1);
+    const page = await ctx.newPage();
+    pageErrors(page);
+    await page.goto(origin);
+    await ready(page);
+    await theme(page, "dark");
+    assert.equal(await page.locator("h1").count(), 1);
+    assert.deepEqual(await page.locator(".project-card h3").allTextContents(), [
+      "FlowCraft",
+      "TaskFlow",
+      "Occasio",
+      "Job Portal",
+    ]);
+    assert.equal(await page.locator(".project-card-featured").count(), 1);
     assert.equal(
-      await evaluate('document.querySelectorAll(".project-card").length'),
-      4,
+      await page.locator(".project-card-featured").getAttribute("id"),
+      "project-flowcraft",
     );
     assert.equal(
-      await evaluate("document.documentElement.scrollWidth<=innerWidth"),
-      true,
-      `${width}px initial overflow`,
+      await page.locator("#project-flowcraft .project-status").innerText(),
+      "Completed",
     );
     assert.equal(
-      await evaluate(
-        "[...document.links].filter(a=>a.hash&&a.origin===location.origin).every(a=>document.getElementById(a.hash.slice(1)))",
+      await page
+        .locator("#project-flowcraft .project-links a")
+        .first()
+        .getAttribute("href"),
+      "https://flow-craft-two.vercel.app/",
+    );
+    assert.equal(
+      await page
+        .locator("#project-flowcraft .project-links a")
+        .nth(1)
+        .getAttribute("href"),
+      "https://github.com/akanksha15sharma/FlowCraft",
+    );
+    assert.equal(
+      /MarketPulse|AI Agent Platform|Food Delivery Website|In Progress/.test(
+        await page.locator("body").innerText(),
       ),
-      true,
-      "Anchor destinations",
+      false,
     );
-    await screenshot(`hero-${width}`);
-    if (width === 1440 || width === 390) {
-      results.push({ width, vitals: await evaluate("window.__vitals") });
-      if (axeSource) {
-        await s("Emulation.setEmulatedMedia", {
-          features: [{ name: "prefers-reduced-motion", value: "reduce" }],
-        });
-        await until('document.querySelector(".motion-toggle")?.disabled');
-        await evaluate(axeSource);
-        const audit = await evaluate(
-          `axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','best-practice']}}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})))`,
-        );
-        await writeFile(
-          join(artifacts, `axe-${width}.json`),
-          JSON.stringify(audit, null, 2),
-        );
-        await s("Emulation.setEmulatedMedia", {
-          features: [
-            { name: "prefers-reduced-motion", value: "no-preference" },
-          ],
-        });
-        assert.deepEqual(
-          audit,
-          [],
-          `${width}px accessibility violations: ${JSON.stringify(audit)}`,
-        );
-      }
-    }
-    if (width < 761) {
-      await click(".menu-toggle");
-      assert.equal(
-        await evaluate(
-          'document.querySelector(".menu-toggle").getAttribute("aria-expanded")',
+    assert.ok(
+      await page.evaluate(() =>
+        [...document.links]
+          .filter((a) => a.hash && a.origin === location.origin)
+          .every((a) => document.getElementById(a.hash.slice(1))),
+      ),
+    );
+    await overflow(page, `${width}px dark reflow`);
+    await shot(page, `hero-${width}-dark`);
+    await page.locator(".studio-tabs button").nth(1).click();
+    await page.locator(".studio-blueprint").waitFor();
+    assert.ok(
+      await page
+        .locator(".studio-viewport")
+        .evaluate((e) => e.scrollHeight <= e.clientHeight + 1),
+      `${width}px blueprint fits`,
+    );
+    await page.locator(".studio-tabs button").first().click();
+    if (width === 1440) {
+      assert.ok(
+        await page.evaluate(
+          () => matchMedia("(hover:hover) and (pointer:fine)").matches,
         ),
+      );
+      const box = await page.locator(".hero-studio").boundingBox();
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.3);
+      await page.waitForTimeout(150);
+      const x = await page
+        .locator(".hero-studio")
+        .evaluate((e) => parseFloat(e.style.getPropertyValue("--pointer-x")));
+      assert.ok(Math.abs(x) > 0 && Math.abs(x) <= 5, "Bounded pointer depth");
+      await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+      await page.waitForTimeout(100);
+      const y = await page
+        .locator(".hero-studio")
+        .evaluate((e) => parseFloat(e.style.getPropertyValue("--parallax-y")));
+      assert.ok(y > 0 && y <= 22, "Bounded scroll depth");
+    }
+    await setTheme(page, "light");
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("portfolio-theme")),
+      "light",
+    );
+    await page.reload();
+    await ready(page);
+    await theme(page, "light");
+    await page.waitForFunction(() => Boolean(window.__firstTheme));
+    assert.equal(
+      await page.evaluate(() => window.__firstTheme),
+      "light",
+      "Saved theme before first frame",
+    );
+    await overflow(page, `${width}px light reflow`);
+    await shot(page, `hero-${width}-light`);
+    if (width === 1440 || width === 390) {
+      for (const appearance of ["light", "dark"]) {
+        await setTheme(page, appearance);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.waitForFunction(
+          () => document.querySelector(".motion-toggle").disabled,
+        );
+        await audit(page, `${width}-${appearance}`);
+        await page.locator(".studio-tabs button").nth(1).click();
+        await audit(page, `blueprint-${width}-${appearance}`, ".hero-studio");
+        await shot(page, `blueprint-${width}-${appearance}`);
+        await page.locator(".studio-tabs button").first().click();
+        if (appearance === "light")
+          for (const id of ["work", "skills", "about", "contact"]) {
+            await page.evaluate(
+              (id) =>
+                document
+                  .getElementById(id)
+                  .scrollIntoView({ block: "start", behavior: "instant" }),
+              id,
+            );
+            await shot(page, `${id}-${width}-light`);
+          }
+      }
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+    } else await setTheme(page, "dark");
+    if (mobile) {
+      await page.locator(".menu-toggle").click();
+      assert.equal(
+        await page.locator(".menu-toggle").getAttribute("aria-expanded"),
         "true",
       );
-      await s("Input.dispatchKeyEvent", {
-        type: "keyDown",
-        key: "Escape",
-        code: "Escape",
-        windowsVirtualKeyCode: 27,
-      });
+      await page.keyboard.press("Escape");
       assert.equal(
-        await evaluate(
-          'document.querySelector(".menu-toggle").getAttribute("aria-expanded")',
-        ),
+        await page.locator(".menu-toggle").getAttribute("aria-expanded"),
         "false",
       );
-      assert.equal(
-        await evaluate(
-          'document.activeElement===document.querySelector(".menu-toggle")',
-        ),
-        true,
-        "Escape returns focus",
+      assert.ok(
+        await page
+          .locator(".menu-toggle")
+          .evaluate((e) => document.activeElement === e),
       );
-      await click(".menu-toggle");
-      await click('.nav-links a[href="#work"]');
+      await page.locator(".menu-toggle").click();
+      await page.locator('.nav-links a[href="#work"]').click();
       assert.equal(
-        await evaluate(
-          'document.querySelector(".menu-toggle").getAttribute("aria-expanded")',
-        ),
+        await page.locator(".menu-toggle").getAttribute("aria-expanded"),
         "false",
       );
     }
     for (const id of ["work", "skills", "about", "contact"]) {
-      await evaluate(
-        `document.getElementById('${id}').scrollIntoView({block:'start',behavior:'instant'})`,
+      await page.evaluate(
+        (id) =>
+          document
+            .getElementById(id)
+            .scrollIntoView({ block: "start", behavior: "instant" }),
+        id,
       );
-      await pause(1000);
-      assert.equal(
-        await evaluate("document.documentElement.scrollWidth<=innerWidth"),
-        true,
-        `${width}px ${id} overflow`,
-      );
-      if (width === 1440 || width === 390) await screenshot(`${id}-${width}`);
+      await overflow(page, `${width}px ${id} overflow`);
     }
-    await click(".project-details summary");
-    assert.equal(
-      await evaluate('document.querySelector(".project-details").open'),
-      true,
-      "Project implementation disclosure",
+    const flow = page.locator("#project-flowcraft");
+    await flow
+      .locator(".gallery-toolbar .screenshot-controls button")
+      .last()
+      .click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#project-flowcraft .project-preview").dataset
+          .device === "mobile",
     );
-    assert.equal(
-      await evaluate("document.documentElement.scrollWidth<=innerWidth"),
-      true,
-      "Open disclosure overflow",
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#project-flowcraft .project-image img")
+          .naturalWidth === 390,
     );
-    await click(".project-details summary");
-    results.push({ width, responsive: "passed" });
+    await overflow(page, "Actual mobile capture contained");
+    if (width === 390 || width === 1440) await shot(page, `device-${width}`);
+    await flow
+      .locator(".gallery-toolbar .screenshot-controls button")
+      .nth(1)
+      .click();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("#project-flowcraft .project-image img")
+          .getAttribute("src") === "/images/flowcraft-editor.webp",
+    );
+    for (const appearance of width === 390 || width === 1440
+      ? ["dark", "light"]
+      : ["dark"]) {
+      await setTheme(page, appearance);
+      await flow.locator(".expand-preview").click();
+      const dialog = flow.locator("dialog");
+      await dialog.waitFor({ state: "visible" });
+      assert.ok(
+        await page.evaluate(
+          () => document.activeElement.closest("dialog") !== null,
+        ),
+      );
+      await page.waitForFunction(
+        () => document.body.style.overflow === "hidden",
+      );
+      await overflow(page, "Expanded preview stays contained");
+      await audit(page, `modal-${width}-${appearance}`, "dialog[open]");
+      if (width === 390 || width === 1440)
+        await shot(page, `preview-${width}-${appearance}`);
+      await dialog.locator(".zoom-preview").click();
+      assert.equal(
+        await dialog
+          .locator(".preview-dialog-scroll img")
+          .evaluate((e) => e.getBoundingClientRect().width),
+        1440,
+      );
+      await overflow(page, "Original-size image stays in modal scroller");
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      await page.waitForFunction(
+        () => document.body.style.overflow !== "hidden",
+      );
+      assert.ok(
+        await flow
+          .locator(".expand-preview")
+          .evaluate((e) => document.activeElement === e),
+      );
+    }
+    await flow.locator(".project-details summary").click();
+    assert.ok(await flow.locator("details").evaluate((e) => e.open));
+    await overflow(page, "Engineering disclosure reflow");
+    results.push({
+      width,
+      responsive: "passed",
+      themes: ["dark", "light"],
+      vitals: await page.evaluate(() => window.__vitals),
+    });
     console.log(
-      `PASS ${width}px: layout, anchors, disclosure${width < 761 ? ", mobile navigation and Escape" : ""}`,
+      `PASS ${width}px: both themes, hero views, gallery, zoom, keyboard and responsive layout`,
     );
+    await ctx.close();
   }
-  await click(".motion-toggle");
-  assert.equal(
-    await evaluate("document.documentElement.dataset.motion"),
-    "paused",
-  );
-  await s("Page.reload");
-  await until('document.documentElement?.dataset.motion==="paused"');
-  assert.equal(
-    await evaluate('localStorage.getItem("portfolio-motion")'),
-    "paused",
-  );
-  await s("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  const ctx = await context({
+    viewport: { width: 320, height: 960 },
+    hasTouch: true,
+    isMobile: true,
+    colorScheme: "light",
   });
-  await until('document.querySelector(".motion-toggle")?.disabled');
+  const page = await ctx.newPage();
+  pageErrors(page);
+  await page.goto(origin);
+  await ready(page);
+  await theme(page, "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await theme(page, "dark");
+  await page.locator(".motion-toggle").click();
+  await page.waitForFunction(
+    () => document.documentElement.dataset.motion === "paused",
+  );
   assert.equal(
-    await evaluate(
-      'getComputedStyle(document.querySelector(".ambient-orb")).animationName',
-    ),
+    await page.evaluate(() => localStorage.getItem("portfolio-motion")),
+    "paused",
+  );
+  await page.reload();
+  await ready(page);
+  await page.waitForFunction(
+    () => document.documentElement.dataset.motion === "paused",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(
+    () => document.querySelector(".motion-toggle").disabled,
+  );
+  assert.equal(
+    await page
+      .locator(".studio-depth")
+      .evaluate((e) => getComputedStyle(e).transform),
     "none",
   );
   assert.equal(
-    await evaluate(
-      '[...document.querySelectorAll("[data-reveal]")].every(e=>getComputedStyle(e).opacity==="1")',
-    ),
-    true,
+    await page
+      .locator(".technology-icon")
+      .first()
+      .evaluate((e) => getComputedStyle(e).animationName),
+    "none",
   );
-  await s("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
-  });
-  await send("Browser.grantPermissions", {
-    origin,
-    permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"],
-  });
-  await click(".copy-email");
-  await until(
-    'document.querySelector(".copy-status").textContent==="Email copied"',
+  assert.ok(
+    await page
+      .locator("[data-reveal]")
+      .evaluateAll((elements) =>
+        elements.every((e) => getComputedStyle(e).opacity === "1"),
+      ),
   );
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await page.locator(".copy-email").click();
+  await page
+    .locator(".copy-status")
+    .filter({ hasText: "Email copied" })
+    .waitFor();
   assert.equal(
-    await evaluate("navigator.clipboard.readText()"),
+    await page.evaluate(() => navigator.clipboard.readText()),
     "akankshasharma15082005@gmail.com",
   );
-  await s("Emulation.setDeviceMetricsOverride", {
-    width: 720,
-    height: 480,
-    deviceScaleFactor: 1,
-    mobile: false,
+  await page.setViewportSize({ width: 720, height: 480 });
+  await overflow(page, "200% equivalent reflow");
+  await ctx.close();
+  const nojs = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    javaScriptEnabled: false,
   });
-  await s("Page.reload");
-  await until('document.readyState==="complete"');
+  const fallback = await nojs.newPage();
+  await fallback.goto(origin);
+  assert.equal(await fallback.locator(".project-card").count(), 4);
   assert.equal(
-    await evaluate("document.documentElement.scrollWidth<=innerWidth"),
-    true,
-    "200% equivalent reflow",
-  );
-  await s("Emulation.setScriptExecutionDisabled", { value: true });
-  await s("Page.reload");
-  await pause(1500);
-  assert.equal(
-    await evaluate('document.querySelectorAll(".project-card").length'),
-    4,
-    "Server-rendered projects without JS",
-  );
-  assert.equal(
-    await evaluate(
-      'getComputedStyle(document.querySelector(".project-card")).opacity',
-    ),
+    await fallback
+      .locator(".project-card")
+      .first()
+      .evaluate((e) => getComputedStyle(e).opacity),
     "1",
   );
-  await s("Emulation.setScriptExecutionDisabled", { value: false });
+  assert.ok(await fallback.locator(".nav-links").isVisible());
+  await nojs.close();
   assert.deepEqual(errors, [], "Browser errors");
   await writeFile(
     join(artifacts, "results.json"),
     JSON.stringify(results, null, 2),
   );
   console.log(
-    "PASS motion preference/reload, reduced motion, clipboard, no-JS content, reflow, HTTP assets and 404",
+    "PASS saved/system themes, first-frame preference, input depth, reduced motion, persistence, clipboard, no-JS fallback, MIME types and 404",
   );
   console.log(`Artifacts: ${artifacts}`);
+} catch (error) {
+  await writeFile(join(artifacts, "failure.txt"), String(error.stack || error));
+  throw error;
 } finally {
   clearTimeout(deadline);
-  chrome.kill("SIGTERM");
+  await browser?.close();
   server.kill("SIGTERM");
-  for (const waiter of pending.values()) {
-    clearTimeout(waiter.timer);
-    waiter.reject(Error("Browser closed"));
-  }
 }

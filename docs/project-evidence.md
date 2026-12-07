@@ -1,27 +1,33 @@
-# Featured project evidence
+# Featured frontend project evidence
 
-Reviewed on 6 December 2026 (Asia/Kolkata). Local source manifests and implementation documentation were inspected. The public GitHub API's repository metadata corroborated deployment URLs. All four demo endpoints and all four source repositories returned HTTP 200 during final link verification.
+Reviewed on 6 December 2026 (Asia/Kolkata). The showcase contains FlowCraft, TaskFlow, Occasio, and Job Portal. Features and stacks come from the actual source and package manifests; screenshots are application renders.
 
-| Project | Source | Live demo | Stack confirmed from source |
+| Project | Source | Live demo | Confirmed stack |
 | --- | --- | --- | --- |
-| MarketPulse | [Market-pulse](https://github.com/akanksha15sharma/Market-pulse) | [Open](https://market-pulse-five-sand.vercel.app/) | React, TypeScript, Express, Prisma, PostgreSQL, shared Zod contracts |
-| AI Agent Platform | [AI-Agent-Platform](https://github.com/akanksha15sharma/AI-Agent-Platform) | [Open](https://ai-agent-platform-eta-red.vercel.app/) | React, JavaScript, Express, Mongoose/MongoDB, Gemini |
-| Occasio | [AI-Events-Organiser](https://github.com/akanksha15sharma/AI-Events-Organiser) | [Open](https://ai-events-organiser-six.vercel.app/) | Next.js, TypeScript, React, Tailwind CSS |
+| FlowCraft · Completed · Main feature | [FlowCraft](https://github.com/akanksha15sharma/FlowCraft) | [Open](https://flow-craft-two.vercel.app/) | React, TypeScript, React Flow, Zustand, native IndexedDB, Zod, Tailwind CSS, Vite |
 | TaskFlow | [TaskFlow](https://github.com/akanksha15sharma/TaskFlow) | [Open](https://taskflow-iota-two-78.vercel.app/) | React, TypeScript, Zustand, dnd-kit, Recharts |
+| Occasio | [AI-Events-Organiser](https://github.com/akanksha15sharma/AI-Events-Organiser) | [Open](https://ai-events-organiser-six.vercel.app/) | Next.js, TypeScript, React, Tailwind CSS |
+| Job Portal | [Job-Portal](https://github.com/akanksha15sharma/Job-Portal) | Not supplied or independently verified | React, JavaScript, React Router, Tailwind CSS, Vite |
 
-## Screenshot provenance
+## FlowCraft implementation review
 
-- **MarketPulse:** live public market overview captured at 1440 × 960 in isolated Chrome. The actual TradingView chart rendered. No invented price series was added.
-- **AI Agent Platform:** the deployed sign-in screen rendered after its session check. The dashboard screenshot comes from the real project's existing `client/src/tests/browser/harness.jsx`, compiled from a temporary copy of the source and rendered at 1440 × 960 with its existing isolated test agents. Its data and API status are test fixtures, not evidence of production backend health. The visible portfolio caption identifies this as a local test workspace.
-- **Occasio:** live public landing page captured at 1440 × 960. Existing project photographs are part of the deployed interface; the portfolio does not present them as original portfolio photography.
-- **TaskFlow:** `docs/screenshots/dashboard-dark.png` from the project's documented local production-build browser verification. Its records were created for verification rather than preloaded into new users' workspaces. The visible caption identifies the local production/test workspace.
+The latest package manifest and source confirm React Flow for graph editing, Zustand for editor commands/history, Zod for validated domain and clipboard contracts, and native IndexedDB repositories for transactional persistence. The framework-independent runner validates immutable workflow snapshots, emits ordered node events, accepts cancellation, and delegates typed node execution. Revision checks detect conflicting writes. Execution records, templates, searchable history, snapshot reruns, autosave, import/export and reviewed backup/restore are implemented.
 
-Screenshots were compressed as WebP without changing interface content. Source PNGs and live-capture logs are kept in temporary QA artifacts rather than committed as duplicate assets.
+The Completed badge reflects the owner's completion instruction. Featuring is a separate boolean, so completion state does not control card layout or hero selection. Browser-local execution is presented accurately: workflows require the open tab, HTTP nodes follow browser CORS policies, and no backend, hosted scheduler, or cloud synchronization is claimed.
 
-## Scope and limits
+## Live verification and new captures
 
-HTTP availability verifies a reachable deployment, not every authenticated flow. AI Agent Platform generation requires an account and an available backend/model provider. No production account was created for this review. Free services can cold-start.
+GitHub's public repository metadata now lists `https://flow-craft-two.vercel.app` as the homepage, matching the configured Git remote. Both the repository and demo returned HTTP 200.
 
-MarketPulse's native feeds and alerts are disabled pending provider permissions; it uses official TradingView displays. Occasio is a frontend/browser-local planning demo, with a template planner rather than real model generation. TaskFlow is a browser-local personal workspace, without server synchronization or real-time collaboration. These distinctions are stated in each card's engineering disclosure.
+An isolated Chrome context opened the actual production demo. It created a copy of the lead-routing template, arranged and saved its graph, executed its JSON sample, and inspected recorded node output containing the expected sales route. It then created and ran the order-total template and verified the dashboard showed two workflows and two saved executions. No page exceptions occurred. These actions used only the disposable browser's IndexedDB; no server account, external HTTP action, or existing user workspace was used.
 
-Email, LinkedIn, institution, degree, and education dates were read from the user's existing local résumé. The PDF was copied unchanged. Its older project claims were not used to override the current repositories.
+Fresh dashboard, editor and execution PNGs were captured from that session and converted to local WebP assets without modifying interface content. Dashboard capture: 1440 × 1000. Editor: 1440 × 2396. Execution: 1440 × 1986. Full-height views can be scrolled or inspected at original size in the portfolio's keyboard-accessible preview dialog. Raw captures were stored temporarily at `/tmp/portfolio-flowcraft-live`; temporary artifacts can expire. Compressed product captures are retained in `public/images/`.
+
+## Other capture provenance
+
+- **FlowCraft mobile:** the genuine 390 × 3008 mobile-editor capture from the project’s documented local product gallery. It is shown inside a phone frame; it is not a resized desktop render.
+- **TaskFlow:** documented local production-build dashboard, Kanban, and 375 × 3416 mobile captures with records created for browser verification. Captions identify the local test workspace.
+- **Occasio:** the verified live public homepage capture retained from the prior redesign. Photography is part of the deployed application's interface.
+- **Job Portal:** genuine local production-build homepage and job-search captures. Listings are illustrative; browser-local applications are not submissions to employers. Its demo remains unavailable until a real URL is supplied and verified.
+
+No remote iframe is loaded by the portfolio. The existing résumé PDF is preserved unchanged; project selection in that document is separate from the website showcase.

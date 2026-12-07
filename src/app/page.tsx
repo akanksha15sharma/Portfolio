@@ -6,15 +6,21 @@ import {
   MapPin,
   Mail,
   GitBranch,
-  Sparkles,
   Braces,
   Globe,
 } from "lucide-react";
 import Navigation from "@/components/navigation";
+import HeroStudio from "@/components/hero-studio";
+import SkillIcon from "@/components/skill-icon";
 import ProjectCard from "@/components/project-card";
 import { CopyEmail, Experience } from "@/components/experience";
 import { External, Resume, SectionHeading, Socials } from "@/components/ui";
-import { portfolio, projects, skillGroups } from "@/data/portfolio";
+import {
+  portfolio,
+  projects,
+  featuredProject,
+  skillGroups,
+} from "@/data/portfolio";
 
 function Hero() {
   return (
@@ -28,17 +34,14 @@ function Hero() {
         <div className="hero-copy">
           <p className="eyebrow hero-enter">
             <span />
-            FRONTEND MIND. FULL-STACK CURIOSITY.
+            AKANKSHA SHARMA / FRONTEND DEVELOPER
           </p>
           <h1 className="hero-enter">
-            A thoughtful
-            <br />
-            interface.
-            <br />
-            <span>A lasting</span>
+            A little logic.
+            <br />A lot of
             <br />
             <span className="hero-last">
-              impression<span className="hero-period">.</span>
+              possibility<span className="hero-period">.</span>
             </span>
           </h1>
           <p className="hero-description hero-enter">
@@ -53,73 +56,37 @@ function Hero() {
             </a>
             <Resume />
           </div>
-          <div className="hero-location hero-enter">
-            <MapPin size={14} />
-            <span>{portfolio.location}</span>
-            <span className="meta-divider" />
-            <span>Computer Science · Class of 2027</span>
-          </div>
-        </div>
-        <div className="hero-workspace hero-enter">
-          <div className="workspace-label">
-            <span className="workspace-dot" />
-            IN THE WORKSPACE<span>React / TypeScript</span>
-          </div>
-          <div className="workspace-art">
-            <div className="orbit orbit-one" aria-hidden="true" />
-            <div className="orbit orbit-two" aria-hidden="true" />
-            <div className="workspace-screen">
-              <div className="browser-bar">
-                <span className="browser-dots" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
+          <div className="hero-profile hero-enter">
+            <div className="portrait-frame">
+              {portfolio.photo ? (
+                <Image
+                  src={portfolio.photo}
+                  alt="Akanksha Sharma"
+                  width={160}
+                  height={200}
+                />
+              ) : (
+                <span className="portrait-monogram" aria-hidden="true">
+                  as<span>.</span>
                 </span>
-                <span>marketpulse / overview</span>
-                <Code2 size={14} />
-              </div>
-              <Image
-                src="/images/marketpulse.webp"
-                alt="A preview of MarketPulse, one of my full-stack projects"
-                width={1440}
-                height={960}
-                sizes="(max-width: 760px) 90vw, 44vw"
-                priority
-              />
+              )}
             </div>
-            <div className="code-note">
-              <span className="code-note-label">
-                <Braces size={16} />
-                the approach
+            <div>
+              <span className="profile-name">Akanksha Sharma</span>
+              <span className="profile-role">
+                Interface engineering, with a human touch.
               </span>
-              <code>
-                <span>const</span> experience = {"{"}
-                <br />
-                &nbsp; clarity: <em>true</em>,<br />
-                &nbsp; detail: <em>&apos;intentional&apos;</em>,<br />
-                &nbsp; curiosity: <em>Infinity</em>
-                <br />
-                {"};"}
-              </code>
-              <div className="code-note-footer">
-                <GitBranch size={13} />
-                always a work in progress
-              </div>
+              <span className="profile-location">
+                <MapPin size={12} />
+                {portfolio.location} · Class of 2027
+              </span>
             </div>
-            <a href="#work" className="workspace-sticker">
-              <Sparkles size={21} />
-              <span>
-                Ideas into
-                <br />
-                <strong>interfaces.</strong>
-              </span>
-            </a>
-          </div>
-          <div className="workspace-bottom">
-            <span>DESIGN × ENGINEERING</span>
-            <span>Built to be explored.</span>
           </div>
         </div>
+        <HeroStudio
+          screenshot={featuredProject.screenshots[0]}
+          demo={featuredProject.demo!}
+        />
       </div>
       <div className="container hero-bottom">
         <p>
@@ -154,8 +121,9 @@ function Work() {
               </>
             }
           >
-            Four projects. Different problems. The same attention to how the
-            experience comes together.
+            Four frontend projects. From visual workflows to everyday
+            experiences — built around clear interfaces and purposeful
+            interactions.
           </SectionHeading>
           <External href={portfolio.github} className="text-link">
             <Github size={17} />
@@ -218,7 +186,10 @@ function Skills() {
               <p>{group.description}</p>
               <ul className="skill-list">
                 {group.skills.map((skill) => (
-                  <li key={skill}>{skill}</li>
+                  <li key={skill}>
+                    <SkillIcon name={skill} />
+                    {skill}
+                  </li>
                 ))}
               </ul>
               <p className="skill-evidence">{group.evidence}</p>
@@ -250,14 +221,16 @@ function About() {
           </p>
           <p>
             I’m a Computer Science undergraduate at JSS Academy of Technical
-            Education, Noida. I work primarily on the frontend, while building
-            the APIs, data models, and integrations that bring an interface to
-            life.
+            Education, Noida. I focus on frontend development: reusable
+            components, responsive layouts, and the state and interactions that
+            bring an interface to life.
           </p>
           <p>
-            My projects take me from financial dashboards to AI workspaces.
-            Alongside them, I practice Data Structures and Algorithms in C++ to
-            keep strengthening the reasoning behind the code.
+            I built FlowCraft, a visual workflow editor with browser-based
+            execution and persistent run history. My other projects explore
+            personal productivity, event planning, and job discovery. Alongside
+            them, I practice Data Structures and Algorithms in C++ to keep
+            strengthening the reasoning behind the code.
           </p>
           <External href={portfolio.leetcode} className="text-link">
             <Code2 size={17} />

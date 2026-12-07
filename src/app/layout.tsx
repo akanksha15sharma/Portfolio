@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { portfolio } from "@/data/portfolio";
+import { themeBootstrap } from "@/lib/theme";
 import "./globals.css";
 
 const geist = localFont({
@@ -15,7 +16,7 @@ const mono = localFont({
 });
 const title = "Akanksha Sharma — Developer & Problem Solver";
 const description =
-  "Thoughtful interfaces, considered engineering. Explore MarketPulse, AI Agent Platform, Occasio, and TaskFlow — selected projects by Akanksha Sharma.";
+  "Thoughtful interfaces, considered engineering. Explore FlowCraft, TaskFlow, Occasio, and Job Portal — selected projects by Akanksha Sharma.";
 
 export const metadata: Metadata = {
   title,
@@ -60,7 +61,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${geist.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${geist.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+      </head>
       <body>
         <noscript>
           <style>{`@media(max-width:760px){.header{position:relative}.nav{height:auto;min-height:74px;flex-wrap:wrap;padding-block:15px}.menu-toggle{display:none}.nav-links{position:static;display:flex;flex-direction:row;flex-wrap:wrap;padding:0;border:0;box-shadow:none;width:100%}.nav-links>a{padding:8px}.nav-links .nav-resume{margin:0}.hero{padding-top:50px}}`}</style>

@@ -62,6 +62,8 @@ export function Experience() {
     root.classList.add("motion-ready");
 
     let frame = 0;
+    const studio = document.querySelector<HTMLElement>(".hero-studio");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const update = () => {
       frame = 0;
       const distance = root.scrollHeight - window.innerHeight;
@@ -69,6 +71,13 @@ export function Experience() {
         "--scroll-progress",
         String(distance > 0 ? Math.min(1, window.scrollY / distance) : 0),
       );
+      if (studio && studio.getBoundingClientRect().bottom > 0) {
+        const offset =
+          root.dataset.motion !== "paused" && finePointer.matches
+            ? Math.max(0, Math.min(window.scrollY * 0.035, 22))
+            : 0;
+        studio.style.setProperty("--parallax-y", `${offset}px`);
+      }
     };
     const scroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
