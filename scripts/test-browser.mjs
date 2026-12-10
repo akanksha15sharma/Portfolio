@@ -179,7 +179,7 @@ try {
         ["flowcraft", "https://github.com/akanksha15sharma/FlowCraft", "https://flow-craft-two.vercel.app/"],
         ["taskflow", "https://github.com/akanksha15sharma/TaskFlow", "https://taskflow-iota-two-78.vercel.app/"],
         ["occasio", "https://github.com/akanksha15sharma/AI-Events-Organiser", "https://ai-events-organiser-six.vercel.app/"],
-        ["job-portal", "https://github.com/akanksha15sharma/Job-Portal"],
+        ["job-portal", "https://github.com/akanksha15sharma/Job-Portal", "https://job-portal-eta-pied-67.vercel.app/"],
       ];
       for (const [id, github, demo] of expectedLinks) {
         const links = await page.locator(`#project-${id} .project-links a`).evaluateAll(
@@ -187,7 +187,10 @@ try {
         );
         assert.deepEqual(links, demo ? [demo, github] : [github]);
       }
-      assert.ok(await page.locator('#project-job-portal .unavailable-link').isVisible());
+      assert.equal(await page.locator('.project-links .unavailable-link').count(), 0);
+      assert.deepEqual(await page.locator('.project-links a:first-child').evaluateAll(
+        (anchors) => anchors.map((anchor) => anchor.childNodes[1].textContent.trim()),
+      ), ["Live", "Live", "Live", "Live"]);
       assert.deepEqual(await page.locator('a[href^="mailto:"]').evaluateAll(
         (anchors) => [...new Set(anchors.map((anchor) => anchor.getAttribute("href")))],
       ), ["mailto:akankshasharma15082005@gmail.com"]);

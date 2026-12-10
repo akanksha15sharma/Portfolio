@@ -177,6 +177,7 @@ export const projects: Project[] = [
     accent: "#b4a3ff",
     accentLight: "#6750a4",
     github: "https://github.com/akanksha15sharma/Job-Portal",
+    demo: "https://job-portal-eta-pied-67.vercel.app/",
     screenshots: [
       {
         src: "/images/job-portal-home.webp",

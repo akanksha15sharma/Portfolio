@@ -42,7 +42,7 @@ export function Resume({
       className={`button secondary ${className}`}
     >
       <Download size={17} />
-      Download résumé
+      Download Resume
     </a>
   ) : (
     <External
@@ -50,7 +50,7 @@ export function Resume({
       className={`button secondary ${className}`}
     >
       <FileText size={17} />
-      View résumé
+      View Resume
     </External>
   );
 }

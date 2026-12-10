@@ -31,11 +31,11 @@ The production build statically exports to `out/`. `npm start` serves that outpu
 - `src/components/experience.tsx`: progressive reveal enhancement, frame-coalesced scroll progress and subtle desktop parallax, persisted motion controls, and accessible copy-email feedback.
 - `src/components/ui.tsx`: shared links, résumé viewing/downloading, headings, and social actions.
 - `src/app/globals.css`: design tokens, responsive layouts, hover/focus states, and reduced-motion rules.
-- `public/resume.pdf`: the existing `Akanksha-Resume.pdf` supplied in the local Downloads folder, preserved unchanged.
+- `public/resume.pdf`: the latest owner-supplied root `Resume.pdf` (8 December 2026), copied byte-for-byte; the source stays local and Git-ignored.
 
 Static content remains server rendered. Animation uses CSS transforms/opacity and IntersectionObserver rather than a scrolling/animation library. Offscreen content is visible without JavaScript; mobile navigation has a no-JavaScript fallback. System reduced-motion settings override animation, and a persistent footer control pauses motion. Clipboard failure leaves a direct mail link and manual-copy instructions.
 
-The one-page résumé uses the current four projects and verified portfolio facts. Regenerate it with `node scripts/generate-resume.mjs` (requires installed Chrome or `CHROME_BIN`) after updating project data. The generated PDF includes selectable text, document tags, and clickable contact, repository, and published demo links.
+The owner-supplied résumé is authoritative. Both View Resume and Download Resume serve `/resume.pdf`. Replace that public file with the latest supplied PDF without regenerating or editing it. The optional legacy `scripts/generate-resume.mjs` creates a separate draft under `/tmp/` by default and does not overwrite the supplied PDF.
 
 ## Project evidence
 
@@ -43,7 +43,7 @@ See [project evidence](docs/project-evidence.md) for repositories, verified depl
 
 Project previews use real compressed WebP captures, including genuine mobile views of FlowCraft and TaskFlow. Device framing follows the capture’s actual dimensions; desktop images are not presented as responsive phone captures. The next image is decoded before selection changes, with stale-request protection and readable error feedback. Screenshot selection, animated transitions, original-size zoom, and a native dialog support mouse, touch, and keyboard; Escape closes the dialog and returns focus. No remote iframe is loaded. The hero and toolkit also focus on the frontend collection.
 
-FlowCraft, TaskFlow, and Occasio have verified live demos. FlowCraft’s source and production URL are confirmed by GitHub metadata and HTTP/browser checks. Its refreshed screenshots show actual template runs on the published application. Job Portal’s demo remains unverified, so its card retains availability text instead of an invented address.
+FlowCraft, TaskFlow, and Occasio have verified live demos. FlowCraft’s source and production URL are confirmed by GitHub metadata and HTTP/browser checks. Its refreshed screenshots show actual template runs on the published application. Job Portal’s published GitHub homepage is now verified at `https://job-portal-eta-pied-67.vercel.app/`; its card includes Live and GitHub actions.
 
 ## Appearance and portrait
 

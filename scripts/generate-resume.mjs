@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import ts from "typescript";
 import { chromium } from "playwright-core";
 
+const outputPath = process.argv[2] || "/tmp/portfolio-generated-resume.pdf";
 const source = await readFile("src/data/portfolio.ts", "utf8");
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -45,7 +46,7 @@ li { margin: 2pt 0; }
 <p><strong>Frontend:</strong> React, Next.js, Tailwind CSS, Zustand, React Flow, React Router, dnd-kit, Recharts</p>
 <p><strong>Tools & foundations:</strong> Git, GitHub, Vite, Vercel, IndexedDB, localStorage, Data Structures & Algorithms, OOP, DBMS</p>
 <h2>Selected projects</h2>
-${projects.map((project) => `<section class="project"><div class="row"><h3>${escape(project.title)}${project.featured ? " · Completed" : ""}</h3><span>${link(project.github, "GitHub")}${project.demo ? ` · ${link(project.demo, "Live demo")}` : ""}</span></div>
+${projects.map((project) => `<section class="project"><div class="row"><h3>${escape(project.title)}${project.featured ? " · Completed" : ""}</h3><span>${link(project.github, "GitHub")}${project.demo ? ` · ${link(project.demo, "Live")}` : ""}</span></div>
 <p class="stack">${project.tags.map(escape).join(" · ")}</p>
 <ul>${project.features.slice(0, project.featured ? 3 : 2).map((feature) => `<li>${escape(feature)}</li>`).join("")}</ul></section>`).join("")}
 </body></html>`;
@@ -63,8 +64,8 @@ try {
   // A4 printable height after the declared page margins.
   assert.ok(await page.locator("body").evaluate((body) => body.scrollHeight) < 1024,
     "Résumé must fit on one A4 page");
-  await page.pdf({ path: "public/resume.pdf", preferCSSPageSize: true, printBackground: true, tagged: true });
-  console.log("Generated public/resume.pdf from current portfolio facts.");
+  await page.pdf({ path: outputPath, preferCSSPageSize: true, printBackground: true, tagged: true });
+  console.log(`Generated draft at ${outputPath}; the supplied public/resume.pdf is unchanged.`);
 } finally {
   await browser.close();
 }

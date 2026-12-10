@@ -7,7 +7,7 @@ Reviewed on 6 December 2026 (Asia/Kolkata). The showcase contains FlowCraft, Tas
 | FlowCraft · Completed · Main feature | [FlowCraft](https://github.com/akanksha15sharma/FlowCraft) | [Open](https://flow-craft-two.vercel.app/) | React, TypeScript, React Flow, Zustand, native IndexedDB, Zod, Tailwind CSS, Vite |
 | TaskFlow | [TaskFlow](https://github.com/akanksha15sharma/TaskFlow) | [Open](https://taskflow-iota-two-78.vercel.app/) | React, TypeScript, Zustand, dnd-kit, Recharts |
 | Occasio | [AI-Events-Organiser](https://github.com/akanksha15sharma/AI-Events-Organiser) | [Open](https://ai-events-organiser-six.vercel.app/) | Next.js, TypeScript, React, Tailwind CSS |
-| Job Portal | [Job-Portal](https://github.com/akanksha15sharma/Job-Portal) | Not supplied or independently verified | React, JavaScript, React Router, Tailwind CSS, Vite |
+| Job Portal | [Job-Portal](https://github.com/akanksha15sharma/Job-Portal) | [Open](https://job-portal-eta-pied-67.vercel.app/) | React, JavaScript, React Router, Tailwind CSS, Vite |
 
 ## FlowCraft implementation review
 
@@ -28,6 +28,6 @@ Fresh dashboard, editor and execution PNGs were captured from that session and c
 - **FlowCraft mobile:** the genuine 390 × 3008 mobile-editor capture from the project’s documented local product gallery. It is shown inside a phone frame; it is not a resized desktop render.
 - **TaskFlow:** documented local production-build dashboard, Kanban, and 375 × 3416 mobile captures with records created for browser verification. Captions identify the local test workspace.
 - **Occasio:** the verified live public homepage capture retained from the prior redesign. Photography is part of the deployed application's interface.
-- **Job Portal:** genuine local production-build homepage and job-search captures. Listings are illustrative; browser-local applications are not submissions to employers. Its demo remains unavailable until a real URL is supplied and verified.
+- **Job Portal:** genuine local production-build homepage and job-search captures. Listings are illustrative; browser-local applications are not submissions to employers. On 10 December 2026, its GitHub homepage was confirmed as `https://job-portal-eta-pied-67.vercel.app/` and checked live; the earlier screenshots remain local-build captures.
 
-No remote iframe is loaded by the portfolio. The downloadable one-page résumé now uses the same four projects, stacks, and feature evidence as the website; `scripts/generate-resume.mjs` generates it from the shared portfolio data.
+No remote iframe is loaded by the portfolio. The downloadable résumé is the latest owner-supplied `Resume.pdf` (8 December 2026), published unchanged. The optional résumé generator creates a separate draft and does not replace it.

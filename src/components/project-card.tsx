@@ -66,12 +66,12 @@ export default function ProjectCard({
           {project.demo ? (
             <External href={project.demo}>
               <Globe size={16} />
-              Live demo<span className="sr-only">: {project.title}</span>
+              Live<span className="sr-only">: {project.title}</span>
             </External>
           ) : (
             <span className="unavailable-link">
               <Globe size={16} />
-              Demo unavailable
+              Live unavailable
             </span>
           )}
           {project.github ? (

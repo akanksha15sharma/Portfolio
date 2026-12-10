@@ -7,3 +7,6 @@ out/
 
 # Keep the original portrait local; publish the optimized WebP.
 /Ak.png
+
+# Owner-supplied résumé source; the published copy lives in public/resume.pdf.
+/Resume.pdf
